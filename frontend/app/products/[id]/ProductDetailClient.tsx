@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { api, ApiError } from '@/lib/api';
@@ -67,21 +66,19 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="relative h-64 bg-gray-100 rounded flex items-center justify-center">
+        <div className="h-64 bg-gray-100 rounded flex items-center justify-center">
           {product.images?.[0] ? (
-            <Image
+            <img
               src={product.images[0]}
               alt={product.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover rounded"
+              className="w-full h-full object-cover rounded"
             />
           ) : (
             <span className="text-gray-400">暂无图片</span>
           )}
         </div>
         <div>
-          <h1 className="text-2xl font-bold">{product.title}</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{product.title}</h1>
           <p className="text-3xl text-red-500 font-bold mt-4">¥{product.price}</p>
           <p className="text-sm text-gray-500 mt-2">
             分类：{product.category || '未分类'} | 卖家：{product.seller?.username}
