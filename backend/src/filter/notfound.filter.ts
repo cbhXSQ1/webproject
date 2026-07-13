@@ -3,7 +3,7 @@ import { Context } from '@midwayjs/koa';
 
 @Catch(httpError.NotFoundError)
 export class NotFoundFilter {
-  async catch(err: MidwayHttpError, ctx: Context) {
+  async catch(_err: MidwayHttpError, _ctx: Context) {
     return {
       success: false,
       message: '404 Not Found',

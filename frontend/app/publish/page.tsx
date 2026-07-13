@@ -27,7 +27,10 @@ export default function PublishPage() {
     setLoading(true);
     try {
       const res = await api.post<{ id: number }>('/products', {
-        title, description, price: parseFloat(price), category: category || undefined,
+        title,
+        description,
+        price: parseFloat(price),
+        category: category || undefined,
       });
 
       if (files && files.length > 0) {
@@ -39,8 +42,8 @@ export default function PublishPage() {
       }
 
       router.push('/');
-    } catch (e: any) {
-      setError(e.message || '发布失败');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : '发布失败');
     } finally {
       setLoading(false);
     }
@@ -53,23 +56,41 @@ export default function PublishPage() {
         {error && <ErrorMessage message={error} />}
         <div>
           <label className="block text-sm font-medium mb-1">标题 *</label>
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">描述</label>
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4}
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={4}
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">价格 *</label>
-          <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input
+            type="number"
+            step="0.01"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            required
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">分类</label>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
             <option value="">请选择</option>
             <option value="书籍">书籍</option>
             <option value="电子">电子</option>
@@ -81,11 +102,19 @@ export default function PublishPage() {
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">图片</label>
-          <input type="file" multiple accept="image/*" onChange={(e) => setFiles(e.target.files)}
-            className="w-full" />
+          <input
+            type="file"
+            multiple
+            accept="image/*"
+            onChange={(e) => setFiles(e.target.files)}
+            className="w-full"
+          />
         </div>
-        <button type="submit" disabled={loading}
-          className="w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+        >
           {loading ? '发布中...' : '发布'}
         </button>
       </form>

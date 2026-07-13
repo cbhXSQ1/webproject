@@ -8,6 +8,11 @@ import { v4 as uuid } from 'uuid';
 
 const uploadDir = join(__dirname, '../../uploads');
 
+interface UploadedFile {
+  filename: string;
+  data: Buffer;
+}
+
 @Controller('/api/products')
 export class ProductController {
   @Inject()
@@ -39,30 +44,41 @@ export class ProductController {
   }
 
   @Post('/', { middleware: [AuthMiddleware] })
-  async create(@Body() body: { title: string; description?: string; price: number; category?: string }) {
+  async create(
+    @Body() body: { title: string; description?: string; price: number; category?: string },
+  ) {
     const result = await this.productService.create(body, this.ctx.user.id);
     return { success: true, data: result, requestId: this.ctx.requestId };
   }
 
   @Put('/:id', { middleware: [AuthMiddleware] })
-  async update(@Param('id') id: string, @Body() body: any) {
+  async update(
+    @Param('id') id: string,
+    @Body() body: { title?: string; description?: string; price?: number; category?: string },
+  ) {
     const result = await this.productService.update(parseInt(id), body, this.ctx.user.id);
     return { success: true, data: result, requestId: this.ctx.requestId };
   }
 
   @Del('/:id', { middleware: [AuthMiddleware] })
   async remove(@Param('id') id: string) {
-    const result = await this.productService.remove(parseInt(id), this.ctx.user.id, this.ctx.user.role);
+    const result = await this.productService.remove(
+      parseInt(id),
+      this.ctx.user.id,
+      this.ctx.user.role,
+    );
     return { success: true, data: result, requestId: this.ctx.requestId };
   }
 
   @Post('/:id/images', { middleware: [AuthMiddleware] })
-  async uploadImages(
-    @Param('id') id: string,
-    @Files() files: any[],
-  ) {
+  async uploadImages(@Param('id') id: string, @Files() files: UploadedFile[]) {
     if (!files || files.length === 0) {
-      return { success: false, message: '请上传至少一个文件', code: 'NO_FILE', requestId: this.ctx.requestId };
+      return {
+        success: false,
+        message: '请上传至少一个文件',
+        code: 'NO_FILE',
+        requestId: this.ctx.requestId,
+      };
     }
     if (!existsSync(uploadDir)) {
       mkdirSync(uploadDir, { recursive: true });

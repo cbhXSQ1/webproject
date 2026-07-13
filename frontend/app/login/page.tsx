@@ -20,8 +20,8 @@ export default function LoginPage() {
     try {
       await login(username, password);
       router.push('/');
-    } catch (e: any) {
-      setError(e.message || '登录失败');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : '登录失败');
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,10 @@ export default function LoginPage() {
           {loading ? '登录中...' : '登录'}
         </button>
         <p className="text-center text-sm text-gray-500">
-          还没有账号？<Link href="/register" className="text-blue-600 hover:underline">注册</Link>
+          还没有账号？
+          <Link href="/register" className="text-blue-600 hover:underline">
+            注册
+          </Link>
         </p>
       </form>
     </div>

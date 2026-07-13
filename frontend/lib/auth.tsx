@@ -1,5 +1,6 @@
 'use client';
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { api } from './api';
 
 interface User {
@@ -19,33 +20,48 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>(null!);
 
+function getInitialToken(): string | null {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('token');
+  }
+  return null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState<string | null>(getInitialToken);
+  const [loading, setLoading] = useState(!!getInitialToken());
 
   useEffect(() => {
-    const saved = localStorage.getItem('token');
-    if (saved) {
-      setToken(saved);
-      api.get<{ id: number; username: string; role: 'user' | 'admin' }>('/auth/me')
-        .then(res => setUser(res.data))
-        .catch(() => { localStorage.removeItem('token'); setToken(null); })
-        .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
-  }, []);
+    if (!token) return;
+    api
+      .get<{ id: number; username: string; role: 'user' | 'admin' }>('/auth/me')
+      .then((res) => {
+        setUser(res.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        localStorage.removeItem('token');
+        setToken(null);
+        setLoading(false);
+      });
+  }, [token]);
 
   const login = async (username: string, password: string) => {
-    const res = await api.post<{ token: string; user: User }>('/auth/login', { username, password });
+    const res = await api.post<{ token: string; user: User }>('/auth/login', {
+      username,
+      password,
+    });
     localStorage.setItem('token', res.data.token);
     setToken(res.data.token);
     setUser(res.data.user);
   };
 
   const register = async (username: string, password: string) => {
-    const res = await api.post<{ token: string; user: User }>('/auth/register', { username, password });
+    const res = await api.post<{ token: string; user: User }>('/auth/register', {
+      username,
+      password,
+    });
     localStorage.setItem('token', res.data.token);
     setToken(res.data.token);
     setUser(res.data.user);

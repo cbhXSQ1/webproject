@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { api, ApiError } from '@/lib/api';
@@ -66,12 +67,14 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="h-64 bg-gray-100 rounded flex items-center justify-center">
+        <div className="relative h-64 bg-gray-100 rounded flex items-center justify-center">
           {product.images?.[0] ? (
-            <img
+            <Image
               src={product.images[0]}
               alt={product.title}
-              className="w-full h-full object-cover rounded"
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover rounded"
             />
           ) : (
             <span className="text-gray-400">暂无图片</span>
@@ -90,9 +93,7 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
               onClick={handleBuy}
               disabled={buying || isSold}
               className={`px-6 py-2 rounded-lg text-white font-medium ${
-                isSold
-                  ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-blue-600 hover:bg-blue-700'
+                isSold ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
               }`}
             >
               {isSold ? '已售出' : buying ? '购买中...' : '立即购买'}

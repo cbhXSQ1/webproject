@@ -3,6 +3,7 @@ import { Framework, Application } from '@midwayjs/koa';
 
 describe('AuthService', () => {
   let app: Application;
+  const username = `testuser_auth_${Date.now()}`;
 
   beforeAll(async () => {
     app = await createApp<Framework>();
@@ -15,7 +16,7 @@ describe('AuthService', () => {
   it('AC-6: 注册成功返回 token', async () => {
     const res = await createHttpRequest(app)
       .post('/api/auth/register')
-      .send({ username: 'testuser_auth', password: '123456' });
+      .send({ username, password: '123456' });
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.token).toBeDefined();
@@ -25,7 +26,7 @@ describe('AuthService', () => {
   it('AC-6: 重复注册返回 409', async () => {
     const res = await createHttpRequest(app)
       .post('/api/auth/register')
-      .send({ username: 'testuser_auth', password: '123456' });
+      .send({ username, password: '123456' });
     expect(res.status).toBe(409);
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe('USERNAME_EXISTS');
@@ -34,7 +35,7 @@ describe('AuthService', () => {
   it('AC-6: 登录成功', async () => {
     const res = await createHttpRequest(app)
       .post('/api/auth/login')
-      .send({ username: 'testuser_auth', password: '123456' });
+      .send({ username, password: '123456' });
     expect(res.status).toBe(200);
     expect(res.body.data.token).toBeDefined();
   });
@@ -42,7 +43,7 @@ describe('AuthService', () => {
   it('AC-6: 错误密码返回 401', async () => {
     const res = await createHttpRequest(app)
       .post('/api/auth/login')
-      .send({ username: 'testuser_auth', password: 'wrong' });
+      .send({ username, password: 'wrong' });
     expect(res.status).toBe(401);
   });
 });

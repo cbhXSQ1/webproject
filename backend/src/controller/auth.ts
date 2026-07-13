@@ -13,7 +13,11 @@ export class AuthController {
 
   @Get('/me', { middleware: [AuthMiddleware] })
   async me() {
-    return { success: true, data: { id: this.ctx.user.id, username: this.ctx.user.username, role: this.ctx.user.role }, requestId: this.ctx.requestId };
+    return {
+      success: true,
+      data: { id: this.ctx.user.id, username: this.ctx.user.username, role: this.ctx.user.role },
+      requestId: this.ctx.requestId,
+    };
   }
 
   @Post('/register')

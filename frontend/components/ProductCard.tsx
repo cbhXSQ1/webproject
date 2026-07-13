@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface ProductCardProps {
   product: {
@@ -15,9 +16,15 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <Link href={`/products/${product.id}`}>
       <div className="bg-white rounded-lg shadow hover:shadow-md transition-shadow overflow-hidden">
-        <div className="h-40 bg-gray-100 flex items-center justify-center">
+        <div className="relative h-40 bg-gray-100 flex items-center justify-center">
           {product.images?.[0] ? (
-            <img src={product.images[0]} alt={product.title} className="w-full h-full object-cover" />
+            <Image
+              src={product.images[0]}
+              alt={product.title}
+              fill
+              sizes="25vw"
+              className="object-cover"
+            />
           ) : (
             <span className="text-gray-400">暂无图片</span>
           )}

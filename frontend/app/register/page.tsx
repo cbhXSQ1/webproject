@@ -20,8 +20,8 @@ export default function RegisterPage() {
     try {
       await register(username, password);
       router.push('/');
-    } catch (e: any) {
-      setError(e.message || '注册失败');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : '注册失败');
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,10 @@ export default function RegisterPage() {
           {loading ? '注册中...' : '注册'}
         </button>
         <p className="text-center text-sm text-gray-500">
-          已有账号？<Link href="/login" className="text-blue-600 hover:underline">登录</Link>
+          已有账号？
+          <Link href="/login" className="text-blue-600 hover:underline">
+            登录
+          </Link>
         </p>
       </form>
     </div>

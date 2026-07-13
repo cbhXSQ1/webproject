@@ -2,18 +2,22 @@ import { Provide } from '@midwayjs/core';
 import { InjectEntityModel } from '@midwayjs/typeorm';
 import { Repository, Like, FindOptionsWhere } from 'typeorm';
 import { Product } from '../entity/product';
+import { AppError } from '../error';
+
+interface UpdateProductData {
+  title?: string;
+  description?: string;
+  price?: number;
+  category?: string;
+  images?: string[];
+}
 
 @Provide()
 export class ProductService {
   @InjectEntityModel(Product)
   productRepo: Repository<Product>;
 
-  async list(query: {
-    keyword?: string;
-    category?: string;
-    page?: number;
-    pageSize?: number;
-  }) {
+  async list(query: { keyword?: string; category?: string; page?: number; pageSize?: number }) {
     const { keyword, category, page = 1, pageSize = 20 } = query;
     const where: FindOptionsWhere<Product> = { status: 'active' };
 
@@ -47,20 +51,23 @@ export class ProductService {
       },
     });
     if (!product) {
-      const err = new Error('商品不存在');
-      (err as any).status = 404;
-      (err as any).code = 'PRODUCT_NOT_FOUND';
-      throw err;
+      throw new AppError('商品不存在', 404, 'PRODUCT_NOT_FOUND');
     }
     return product;
   }
 
-  async create(data: { title: string; description?: string; price: number; category?: string; images?: string[] }, sellerId: number) {
+  async create(
+    data: {
+      title: string;
+      description?: string;
+      price: number;
+      category?: string;
+      images?: string[];
+    },
+    sellerId: number,
+  ) {
     if (!data.title || data.price == null) {
-      const err = new Error('标题和价格为必填项');
-      (err as any).status = 400;
-      (err as any).code = 'VALIDATION_ERROR';
-      throw err;
+      throw new AppError('标题和价格为必填项', 400, 'VALIDATION_ERROR');
     }
     const product = this.productRepo.create({
       ...data,
@@ -70,24 +77,18 @@ export class ProductService {
     return this.productRepo.save(product);
   }
 
-  async update(id: number, data: Partial<Product>, userId: number) {
+  async update(id: number, data: UpdateProductData, userId: number) {
     const product = await this.productRepo.findOne({ where: { id } });
     if (!product) {
-      const err = new Error('商品不存在');
-      (err as any).status = 404;
-      (err as any).code = 'PRODUCT_NOT_FOUND';
-      throw err;
+      throw new AppError('商品不存在', 404, 'PRODUCT_NOT_FOUND');
     }
     if (product.sellerId !== userId) {
-      const err = new Error('无权编辑此商品');
-      (err as any).status = 403;
-      (err as any).code = 'FORBIDDEN';
-      throw err;
+      throw new AppError('无权编辑此商品', 403, 'FORBIDDEN');
     }
-    const allowed = ['title', 'description', 'price', 'category', 'images'];
+    const allowed = ['title', 'description', 'price', 'category', 'images'] as const;
     for (const key of allowed) {
       if (key in data) {
-        (product as any)[key] = (data as any)[key];
+        (product as unknown as Record<string, unknown>)[key] = data[key];
       }
     }
     return this.productRepo.save(product);
@@ -96,16 +97,10 @@ export class ProductService {
   async remove(id: number, userId: number, role: string) {
     const product = await this.productRepo.findOne({ where: { id } });
     if (!product) {
-      const err = new Error('商品不存在');
-      (err as any).status = 404;
-      (err as any).code = 'PRODUCT_NOT_FOUND';
-      throw err;
+      throw new AppError('商品不存在', 404, 'PRODUCT_NOT_FOUND');
     }
     if (product.sellerId !== userId && role !== 'admin') {
-      const err = new Error('无权下架此商品');
-      (err as any).status = 403;
-      (err as any).code = 'FORBIDDEN';
-      throw err;
+      throw new AppError('无权下架此商品', 403, 'FORBIDDEN');
     }
     product.status = 'removed';
     return this.productRepo.save(product);
@@ -114,16 +109,10 @@ export class ProductService {
   async addImages(id: number, paths: string[], userId: number) {
     const product = await this.productRepo.findOne({ where: { id } });
     if (!product) {
-      const err = new Error('商品不存在');
-      (err as any).status = 404;
-      (err as any).code = 'PRODUCT_NOT_FOUND';
-      throw err;
+      throw new AppError('商品不存在', 404, 'PRODUCT_NOT_FOUND');
     }
     if (product.sellerId !== userId) {
-      const err = new Error('无权操作');
-      (err as any).status = 403;
-      (err as any).code = 'FORBIDDEN';
-      throw err;
+      throw new AppError('无权操作', 403, 'FORBIDDEN');
     }
     product.images = [...(product.images || []), ...paths];
     return this.productRepo.save(product);

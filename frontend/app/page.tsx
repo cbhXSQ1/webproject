@@ -24,9 +24,18 @@ async function ProductList({ keyword }: { keyword?: string }) {
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-      {data.items.map((product: { id: number; title: string; price: number; images: string[]; category: string; createdAt: string }) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
+      {data.items.map(
+        (product: {
+          id: number;
+          title: string;
+          price: number;
+          images: string[];
+          category: string;
+          createdAt: string;
+        }) => (
+          <ProductCard key={product.id} product={product} />
+        ),
+      )}
     </div>
   );
 }

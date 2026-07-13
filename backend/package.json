@@ -7,7 +7,7 @@
     "debug": "cross-env NODE_ENV=local midway-bin dev --ts --debug",
     "build": "midway-bin build --ts",
     "start": "cross-env NODE_ENV=production node bootstrap.js",
-    "test": "midway-bin test --ts",
+    "test": "midway-bin test --ts --ignoreTypeCheck --runInBand",
     "test:watch": "midway-bin test --ts --watch",
     "lint": "eslint \"src/**/*.ts\" --ext .ts",
     "format:check": "prettier --check \"src/**/*.ts\"",

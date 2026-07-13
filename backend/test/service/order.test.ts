@@ -6,6 +6,7 @@ describe('Order Concurrency', () => {
   let app: Application;
   let sellerToken: string;
   let productId: number;
+  const ts = Date.now();
 
   beforeAll(async () => {
     app = await createApp<Framework>();
@@ -18,7 +19,7 @@ describe('Order Concurrency', () => {
   it('AC-4, AC-5: 10 并发购买仅 1 成交', async () => {
     const sellerReg = await createHttpRequest(app)
       .post('/api/auth/register')
-      .send({ username: 'seller_concurrent', password: '123456' });
+      .send({ username: `seller_${ts}`, password: '123456' });
     sellerToken = sellerReg.body.data.token;
 
     const createRes = await createHttpRequest(app)
@@ -35,7 +36,7 @@ describe('Order Concurrency', () => {
       Array.from({ length: 10 }, (_, i) =>
         createHttpRequest(app)
           .post('/api/auth/register')
-          .send({ username: `buyer${i}_concurrent`, password: '123456' })
+          .send({ username: `buyer${i}_${ts}`, password: '123456' })
           .then((res) => res.body.data.token),
       ),
     );

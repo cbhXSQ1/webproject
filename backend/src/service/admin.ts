@@ -2,6 +2,7 @@ import { Provide } from '@midwayjs/core';
 import { InjectEntityModel } from '@midwayjs/typeorm';
 import { Repository } from 'typeorm';
 import { Product } from '../entity/product';
+import { AppError } from '../error';
 
 @Provide()
 export class AdminService {
@@ -20,10 +21,7 @@ export class AdminService {
   async approve(id: number) {
     const product = await this.productRepo.findOne({ where: { id, status: 'pending' } });
     if (!product) {
-      const err = new Error('商品不存在或状态不允许审核');
-      (err as any).status = 404;
-      (err as any).code = 'PRODUCT_NOT_FOUND';
-      throw err;
+      throw new AppError('商品不存在或状态不允许审核', 404, 'PRODUCT_NOT_FOUND');
     }
     product.status = 'active';
     return this.productRepo.save(product);
@@ -32,10 +30,7 @@ export class AdminService {
   async reject(id: number) {
     const product = await this.productRepo.findOne({ where: { id, status: 'pending' } });
     if (!product) {
-      const err = new Error('商品不存在或状态不允许审核');
-      (err as any).status = 404;
-      (err as any).code = 'PRODUCT_NOT_FOUND';
-      throw err;
+      throw new AppError('商品不存在或状态不允许审核', 404, 'PRODUCT_NOT_FOUND');
     }
     product.status = 'removed';
     return this.productRepo.save(product);

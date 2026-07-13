@@ -2,6 +2,7 @@ import { Controller, Get, Put, Param, Inject } from '@midwayjs/core';
 import { Context } from '@midwayjs/koa';
 import { AdminService } from '../service/admin';
 import { AuthMiddleware } from '../middleware/auth';
+import { AppError } from '../error';
 
 @Controller('/api/admin', { middleware: [AuthMiddleware] })
 export class AdminController {
@@ -34,10 +35,7 @@ export class AdminController {
 
   private ensureAdmin() {
     if (this.ctx.user.role !== 'admin') {
-      const err = new Error('无权限，仅管理员可操作');
-      (err as any).status = 403;
-      (err as any).code = 'FORBIDDEN';
-      throw err;
+      throw new AppError('无权限，仅管理员可操作', 403, 'FORBIDDEN');
     }
   }
 }

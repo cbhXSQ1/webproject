@@ -34,7 +34,11 @@ export class AuthMiddleware {
         };
         return;
       }
-      ctx.user = { id: payload.userId, username: payload.username, role: payload.role as 'user' | 'admin' };
+      ctx.user = {
+        id: payload.userId,
+        username: payload.username,
+        role: payload.role as 'user' | 'admin',
+      };
       await next();
     };
   }

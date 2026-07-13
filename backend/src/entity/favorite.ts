@@ -1,7 +1,12 @@
 import { Provide } from '@midwayjs/core';
 import {
-  Column, PrimaryGeneratedColumn, CreateDateColumn,
-  ManyToOne, JoinColumn, Entity, Index,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Entity,
+  Index,
 } from 'typeorm';
 import { User } from './user';
 import { Product } from './product';

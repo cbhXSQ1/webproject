@@ -20,9 +20,8 @@ export class OrderController {
   @Get('/', { middleware: [AuthMiddleware] })
   async list() {
     const asBuyer = await this.orderService.listByUser(this.ctx.user.id);
-    const asSeller = this.ctx.user.role === 'admin'
-      ? []
-      : await this.orderService.listBySeller(this.ctx.user.id);
+    const asSeller =
+      this.ctx.user.role === 'admin' ? [] : await this.orderService.listBySeller(this.ctx.user.id);
     return { success: true, data: { asBuyer, asSeller }, requestId: this.ctx.requestId };
   }
 

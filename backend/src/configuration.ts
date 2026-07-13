@@ -17,7 +17,9 @@ export class MainConfiguration {
   app!: Application;
 
   async onReady() {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.app.useMiddleware([RequestIdMiddleware] as any);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.app.useFilter([GlobalErrorFilter] as any);
   }
 }

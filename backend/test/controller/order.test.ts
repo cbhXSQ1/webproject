@@ -6,6 +6,7 @@ describe('Order Concurrency', () => {
   let app: Application;
   let buyerToken1: string;
   let productId: number;
+  const ts = Date.now();
 
   beforeAll(async () => {
     app = await createApp<Framework>();
@@ -18,7 +19,7 @@ describe('Order Concurrency', () => {
   it('only 1 of 10 concurrent purchases should succeed', async () => {
     const regRes = await createHttpRequest(app)
       .post('/api/auth/register')
-      .send({ username: 'testuser', password: '123456' });
+      .send({ username: `testuser_${ts}`, password: '123456' });
     buyerToken1 = regRes.body.data.token;
 
     const createRes = await createHttpRequest(app)

@@ -3,7 +3,7 @@ import { Context } from '@midwayjs/koa';
 
 @Catch()
 export class DefaultErrorFilter {
-  async catch(err: Error, ctx: Context) {
+  async catch(err: Error, _ctx: Context) {
     return {
       success: false,
       message: err.message,

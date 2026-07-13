@@ -1,8 +1,9 @@
-import { Provide, Inject } from '@midwayjs/core';
+import { Provide } from '@midwayjs/core';
 import { InjectEntityModel, InjectDataSource } from '@midwayjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { Order } from '../entity/order';
 import { Product } from '../entity/product';
+import { AppError } from '../error';
 
 @Provide()
 export class OrderService {
@@ -24,10 +25,7 @@ export class OrderService {
       );
 
       if (result.affected === 0) {
-        const err = new Error('商品已售出或不存在');
-        (err as any).status = 409;
-        (err as any).code = 'PRODUCT_SOLD';
-        throw err;
+        throw new AppError('商品已售出或不存在', 409, 'PRODUCT_SOLD');
       }
 
       const order = manager.create(Order, {
@@ -38,12 +36,10 @@ export class OrderService {
 
       try {
         return await manager.save(order);
-      } catch (e: any) {
-        if (e.code === 'SQLITE_CONSTRAINT' || e.message?.includes('UNIQUE')) {
-          const err = new Error('商品已售出');
-          (err as any).status = 409;
-          (err as any).code = 'PRODUCT_SOLD';
-          throw err;
+      } catch (e: unknown) {
+        const err = e as { code?: string; message?: string };
+        if (err.code === 'SQLITE_CONSTRAINT' || err.message?.includes('UNIQUE')) {
+          throw new AppError('商品已售出', 409, 'PRODUCT_SOLD');
         }
         throw e;
       }
@@ -74,10 +70,7 @@ export class OrderService {
       select: { buyer: { id: true, username: true } },
     });
     if (!order) {
-      const err = new Error('订单不存在');
-      (err as any).status = 404;
-      (err as any).code = 'ORDER_NOT_FOUND';
-      throw err;
+      throw new AppError('订单不存在', 404, 'ORDER_NOT_FOUND');
     }
     return order;
   }
@@ -89,22 +82,13 @@ export class OrderService {
         relations: ['product'],
       });
       if (!order) {
-        const err = new Error('订单不存在');
-        (err as any).status = 404;
-        (err as any).code = 'ORDER_NOT_FOUND';
-        throw err;
+        throw new AppError('订单不存在', 404, 'ORDER_NOT_FOUND');
       }
       if (order.buyerId !== userId) {
-        const err = new Error('无权取消');
-        (err as any).status = 403;
-        (err as any).code = 'FORBIDDEN';
-        throw err;
+        throw new AppError('无权取消', 403, 'FORBIDDEN');
       }
       if (order.status !== 'pending') {
-        const err = new Error('订单状态不允许取消');
-        (err as any).status = 400;
-        (err as any).code = 'INVALID_STATUS';
-        throw err;
+        throw new AppError('订单状态不允许取消', 400, 'INVALID_STATUS');
       }
 
       const updateResult = await manager.update(
@@ -113,10 +97,7 @@ export class OrderService {
         { status: 'cancelled' },
       );
       if (updateResult.affected === 0) {
-        const err = new Error('订单状态已变更，取消失败');
-        (err as any).status = 409;
-        (err as any).code = 'CONCURRENT_MODIFICATION';
-        throw err;
+        throw new AppError('订单状态已变更，取消失败', 409, 'CONCURRENT_MODIFICATION');
       }
 
       order.status = 'cancelled';

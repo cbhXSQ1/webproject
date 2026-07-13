@@ -1,6 +1,6 @@
 const BASE_URL = '/api';
 
-interface ApiResponse<T = any> {
+interface ApiResponse<T = unknown> {
   success: boolean;
   data: T;
   error?: { code: string; message: string };
@@ -17,7 +17,7 @@ class ApiError extends Error {
   }
 }
 
-async function request<T = any>(
+async function request<T = unknown>(
   path: string,
   options: RequestInit = {},
 ): Promise<ApiResponse<T>> {
@@ -41,13 +41,13 @@ async function request<T = any>(
 }
 
 export const api = {
-  get: <T = any>(path: string) => request<T>(path),
-  post: <T = any>(path: string, body?: any) =>
+  get: <T = unknown>(path: string) => request<T>(path),
+  post: <T = unknown>(path: string, body?: unknown) =>
     request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: <T = any>(path: string, body?: any) =>
+  put: <T = unknown>(path: string, body?: unknown) =>
     request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
-  del: <T = any>(path: string) => request<T>(path, { method: 'DELETE' }),
-  upload: async <T = any>(path: string, formData: FormData) => {
+  del: <T = unknown>(path: string) => request<T>(path, { method: 'DELETE' }),
+  upload: async <T = unknown>(path: string, formData: FormData) => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
     const headers: Record<string, string> = {};
     if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -56,9 +56,13 @@ export const api = {
       headers,
       body: formData,
     });
-    const json = await res.json() as ApiResponse<T>;
+    const json = (await res.json()) as ApiResponse<T>;
     if (!json.success) {
-      throw new ApiError(json.error?.message || '上传失败', json.error?.code || 'UPLOAD_FAILED', res.status);
+      throw new ApiError(
+        json.error?.message || '上传失败',
+        json.error?.code || 'UPLOAD_FAILED',
+        res.status,
+      );
     }
     return json;
   },

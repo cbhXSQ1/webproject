@@ -2,6 +2,7 @@ import { Provide } from '@midwayjs/core';
 import { InjectEntityModel } from '@midwayjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../entity/user';
+import { AppError } from '../error';
 import * as bcrypt from 'bcryptjs';
 import * as jwt from 'jsonwebtoken';
 
@@ -13,10 +14,7 @@ export class AuthService {
   async register(username: string, password: string) {
     const existing = await this.userRepo.findOne({ where: { username } });
     if (existing) {
-      const err = new Error('用户名已存在');
-      (err as any).status = 409;
-      (err as any).code = 'USERNAME_EXISTS';
-      throw err;
+      throw new AppError('用户名已存在', 409, 'USERNAME_EXISTS');
     }
 
     const hashed = await bcrypt.hash(password, 10);
@@ -38,18 +36,12 @@ export class AuthService {
   async login(username: string, password: string) {
     const user = await this.userRepo.findOne({ where: { username } });
     if (!user) {
-      const err = new Error('用户名或密码错误');
-      (err as any).status = 401;
-      (err as any).code = 'INVALID_CREDENTIALS';
-      throw err;
+      throw new AppError('用户名或密码错误', 401, 'INVALID_CREDENTIALS');
     }
 
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) {
-      const err = new Error('用户名或密码错误');
-      (err as any).status = 401;
-      (err as any).code = 'INVALID_CREDENTIALS';
-      throw err;
+      throw new AppError('用户名或密码错误', 401, 'INVALID_CREDENTIALS');
     }
 
     const token = jwt.sign(
