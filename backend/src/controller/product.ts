@@ -6,6 +6,8 @@ import { join } from 'path';
 import { writeFileSync, existsSync, mkdirSync } from 'fs';
 import { v4 as uuid } from 'uuid';
 
+const uploadDir = join(__dirname, '../../uploads');
+
 @Controller('/api/products')
 export class ProductController {
   @Inject()
