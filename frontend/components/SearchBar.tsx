@@ -1,0 +1,34 @@
+'use client';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+
+export default function SearchBar() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (keyword) params.set('keyword', keyword);
+    router.push(`/?${params.toString()}`);
+  };
+
+  return (
+    <form onSubmit={handleSearch} className="flex gap-2 mb-6">
+      <input
+        type="text"
+        value={keyword}
+        onChange={(e) => setKeyword(e.target.value)}
+        placeholder="搜索商品..."
+        className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      <button
+        type="submit"
+        className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+      >
+        搜索
+      </button>
+    </form>
+  );
+}
