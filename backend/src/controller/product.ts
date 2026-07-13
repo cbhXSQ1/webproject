@@ -59,7 +59,9 @@ export class ProductController {
     @Param('id') id: string,
     @Files() files: any[],
   ) {
-    const uploadDir = join(__dirname, '../../../uploads');
+    if (!files || files.length === 0) {
+      return { success: false, message: '请上传至少一个文件', code: 'NO_FILE', requestId: this.ctx.requestId };
+    }
     if (!existsSync(uploadDir)) {
       mkdirSync(uploadDir, { recursive: true });
     }

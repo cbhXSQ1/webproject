@@ -56,6 +56,12 @@ export class ProductService {
   }
 
   async create(data: { title: string; description?: string; price: number; category?: string; images?: string[] }, sellerId: number) {
+    if (!data.title || data.price == null) {
+      const err = new Error('标题和价格为必填项');
+      (err as any).status = 400;
+      (err as any).code = 'VALIDATION_ERROR';
+      throw err;
+    }
     const product = this.productRepo.create({
       ...data,
       sellerId,
@@ -78,7 +84,12 @@ export class ProductService {
       (err as any).code = 'FORBIDDEN';
       throw err;
     }
-    Object.assign(product, data);
+    const allowed = ['title', 'description', 'price', 'category', 'images'];
+    for (const key of allowed) {
+      if (key in data) {
+        (product as any)[key] = (data as any)[key];
+      }
+    }
     return this.productRepo.save(product);
   }
 
