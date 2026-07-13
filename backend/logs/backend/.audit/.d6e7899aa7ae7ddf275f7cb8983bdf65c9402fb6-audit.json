@@ -1,0 +1,15 @@
+{
+  "keep": {
+    "days": true,
+    "amount": 7
+  },
+  "auditLog": "D:\\webproject\\backend\\logs\\backend\\.audit\\.d6e7899aa7ae7ddf275f7cb8983bdf65c9402fb6-audit.json",
+  "files": [
+    {
+      "date": 1783928259448,
+      "name": "D:\\webproject\\backend\\logs\\backend\\common-error.log.2026-07-13",
+      "hash": "8afdccedc4c7fd6184339df7880c9f03"
+    }
+  ],
+  "hashType": "md5"
+}
