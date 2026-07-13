@@ -10,4 +10,4 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 !backend/uploads/tmp/.gitkeep
 .next/
-.turbo/
+.turbo/frontend/test-results/
