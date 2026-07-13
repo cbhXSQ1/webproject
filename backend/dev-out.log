@@ -1,0 +1,10 @@
+
+> backend@1.0.0 dev
+> cross-env NODE_ENV=local midway-bin dev --ts
+
+[2J[0f
+- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D- Midway Starting [2K[18D\ Midway Starting [2K[18D/ Midway Starting [2K[18D[ Midway ] Start Server at  http://127.0.0.1:7001
+[ Midway ] Start on LAN http://10.6.84.75:7001
+
+
+2026-07-13 16:21:45.271 INFO 51080 [midway:static] starting static serve /uploads/ -> D:\webproject\backend\uploads

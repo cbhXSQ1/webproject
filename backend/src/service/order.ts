@@ -83,32 +83,43 @@ export class OrderService {
   }
 
   async cancel(id: number, userId: number) {
-    const order = await this.orderRepo.findOne({
-      where: { id },
-      relations: ['product'],
-    });
-    if (!order) {
-      const err = new Error('订单不存在');
-      (err as any).status = 404;
-      (err as any).code = 'ORDER_NOT_FOUND';
-      throw err;
-    }
-    if (order.buyerId !== userId) {
-      const err = new Error('无权取消');
-      (err as any).status = 403;
-      (err as any).code = 'FORBIDDEN';
-      throw err;
-    }
-    if (order.status !== 'pending') {
-      const err = new Error('订单状态不允许取消');
-      (err as any).status = 400;
-      (err as any).code = 'INVALID_STATUS';
-      throw err;
-    }
-
     return this.dataSource.transaction(async (manager) => {
+      const order = await manager.findOne(Order, {
+        where: { id },
+        relations: ['product'],
+      });
+      if (!order) {
+        const err = new Error('订单不存在');
+        (err as any).status = 404;
+        (err as any).code = 'ORDER_NOT_FOUND';
+        throw err;
+      }
+      if (order.buyerId !== userId) {
+        const err = new Error('无权取消');
+        (err as any).status = 403;
+        (err as any).code = 'FORBIDDEN';
+        throw err;
+      }
+      if (order.status !== 'pending') {
+        const err = new Error('订单状态不允许取消');
+        (err as any).status = 400;
+        (err as any).code = 'INVALID_STATUS';
+        throw err;
+      }
+
+      const updateResult = await manager.update(
+        Order,
+        { id, status: 'pending' },
+        { status: 'cancelled' },
+      );
+      if (updateResult.affected === 0) {
+        const err = new Error('订单状态已变更，取消失败');
+        (err as any).status = 409;
+        (err as any).code = 'CONCURRENT_MODIFICATION';
+        throw err;
+      }
+
       order.status = 'cancelled';
-      await manager.save(order);
       await manager.update(Product, { id: order.productId }, { status: 'active' });
       return order;
     });

@@ -23,8 +23,8 @@ export class Order {
   @JoinColumn({ name: 'productId' })
   product: Product;
 
-  @Column({ unique: true })
-  @Index({ unique: true })
+  @Column()
+  @Index()
   productId: number;
 
   @Column({ type: 'varchar', length: 20, default: 'pending' })
