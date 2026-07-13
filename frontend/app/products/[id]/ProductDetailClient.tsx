@@ -1,0 +1,112 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth';
+import { api, ApiError } from '@/lib/api';
+import ErrorMessage from '@/components/ui/ErrorMessage';
+
+interface ProductDetailProps {
+  product: {
+    id: number;
+    title: string;
+    price: number;
+    images: string[];
+    category: string;
+    description: string;
+    status: string;
+    seller?: { username: string };
+  };
+}
+
+export default function ProductDetailClient({ product }: ProductDetailProps) {
+  const { user } = useAuth();
+  const router = useRouter();
+  const [buying, setBuying] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleBuy = async () => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    setBuying(true);
+    setError('');
+    try {
+      await api.post('/orders', { productId: product.id });
+      alert('购买成功！');
+      router.push('/orders');
+    } catch (e) {
+      if (e instanceof ApiError) {
+        setError(e.message);
+      } else {
+        setError('购买失败');
+      }
+    } finally {
+      setBuying(false);
+    }
+  };
+
+  const handleFavorite = async () => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    try {
+      await api.post('/favorites', { productId: product.id });
+      alert('收藏成功');
+    } catch (e) {
+      if (e instanceof ApiError) {
+        alert(e.message);
+      }
+    }
+  };
+
+  const isSold = product.status === 'sold' || product.status === 'removed';
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <div className="grid md:grid-cols-2 gap-8">
+        <div className="h-64 bg-gray-100 rounded flex items-center justify-center">
+          {product.images?.[0] ? (
+            <img
+              src={product.images[0]}
+              alt={product.title}
+              className="w-full h-full object-cover rounded"
+            />
+          ) : (
+            <span className="text-gray-400">暂无图片</span>
+          )}
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold">{product.title}</h1>
+          <p className="text-3xl text-red-500 font-bold mt-4">¥{product.price}</p>
+          <p className="text-sm text-gray-500 mt-2">
+            分类：{product.category || '未分类'} | 卖家：{product.seller?.username}
+          </p>
+          <p className="text-gray-700 mt-4">{product.description || '暂无描述'}</p>
+          {error && <ErrorMessage message={error} onRetry={() => setError('')} />}
+          <div className="flex gap-3 mt-6">
+            <button
+              onClick={handleBuy}
+              disabled={buying || isSold}
+              className={`px-6 py-2 rounded-lg text-white font-medium ${
+                isSold
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-blue-600 hover:bg-blue-700'
+              }`}
+            >
+              {isSold ? '已售出' : buying ? '购买中...' : '立即购买'}
+            </button>
+            <button
+              onClick={handleFavorite}
+              disabled={isSold}
+              className="px-6 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50"
+            >
+              收藏
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
