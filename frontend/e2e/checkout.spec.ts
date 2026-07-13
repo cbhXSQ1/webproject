@@ -27,7 +27,6 @@ test('AC-7: 核心用户路径 — 注册→登录→发布→浏览→购买', 
     data: { username: adminName, password: '123456', secret: 'e2e-admin-secret' },
   });
   expect(adminReg.ok()).toBeTruthy();
-  const adminToken = (await adminReg.json()).data.token;
 
   // Step 3: Admin login via UI, approve product
   await page.click('text=退出');

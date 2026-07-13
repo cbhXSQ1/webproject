@@ -13,21 +13,21 @@ async function getProduct(id: string) {
 }
 
 async function ProductDetail({ id }: { id: string }) {
-  try {
-    const { success, data: product } = await getProduct(id);
-
-    if (!success) {
-      return (
-        <div className="text-center py-12">
-          <p className="text-red-500">商品不存在或已下架</p>
-        </div>
-      );
-    }
-
-    return <ProductDetailClient product={product} />;
-  } catch {
+  const result = await getProduct(id).catch(() => null);
+  if (!result) {
     return <ErrorMessage message="获取商品详情失败，请稍后重试" />;
   }
+  const { success, data: product } = result;
+
+  if (!success) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-500">商品不存在或已下架</p>
+      </div>
+    );
+  }
+
+  return <ProductDetailClient product={product} />;
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
