@@ -1,6 +1,5 @@
 import { createApp, close, createHttpRequest } from '@midwayjs/mock';
 import { Framework, Application } from '@midwayjs/koa';
-import * as jwt from 'jsonwebtoken';
 import { TypeORMDataSourceManager } from '@midwayjs/typeorm';
 
 describe('Order Concurrency', () => {
@@ -10,8 +9,6 @@ describe('Order Concurrency', () => {
 
   beforeAll(async () => {
     app = await createApp<Framework>();
-
-    buyerToken1 = jwt.sign({ userId: 1, role: 'user' }, 'campus-market-jwt-secret');
   });
 
   afterAll(async () => {
@@ -19,6 +16,11 @@ describe('Order Concurrency', () => {
   });
 
   it('only 1 of 10 concurrent purchases should succeed', async () => {
+    const regRes = await createHttpRequest(app)
+      .post('/api/auth/register')
+      .send({ username: 'testuser', password: '123456' });
+    buyerToken1 = regRes.body.data.token;
+
     const createRes = await createHttpRequest(app)
       .post('/api/products')
       .set('Authorization', `Bearer ${buyerToken1}`)
