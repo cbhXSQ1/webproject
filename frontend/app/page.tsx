@@ -3,6 +3,7 @@ import SearchBar from '@/components/SearchBar';
 import ProductCard from '@/components/ProductCard';
 import { ProductCardSkeleton } from '@/components/ui/Skeleton';
 import EmptyState from '@/components/ui/EmptyState';
+import ErrorMessage from '@/components/ui/ErrorMessage';
 
 const API_URL = process.env.API_URL || 'http://localhost:7001';
 
@@ -16,28 +17,36 @@ async function getProducts(keyword?: string) {
 }
 
 async function ProductList({ keyword }: { keyword?: string }) {
-  const { success, data } = await getProducts(keyword);
+  try {
+    const { success, data } = await getProducts(keyword);
 
-  if (!success || !data.items.length) {
-    return <EmptyState message={keyword ? `未找到"${keyword}"相关商品` : '暂无商品'} />;
+    if (!success) {
+      return <ErrorMessage message="获取商品列表失败" />;
+    }
+
+    if (!data.items.length) {
+      return <EmptyState message={keyword ? `未找到"${keyword}"相关商品` : '暂无商品'} />;
+    }
+
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {data.items.map(
+          (product: {
+            id: number;
+            title: string;
+            price: number;
+            images: string[];
+            category: string;
+            createdAt: string;
+          }) => (
+            <ProductCard key={product.id} product={product} />
+          ),
+        )}
+      </div>
+    );
+  } catch {
+    return <ErrorMessage message="获取商品列表失败，请稍后重试" />;
   }
-
-  return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-      {data.items.map(
-        (product: {
-          id: number;
-          title: string;
-          price: number;
-          images: string[];
-          category: string;
-          createdAt: string;
-        }) => (
-          <ProductCard key={product.id} product={product} />
-        ),
-      )}
-    </div>
-  );
 }
 
 export default async function HomePage({

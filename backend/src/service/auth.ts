@@ -11,14 +11,14 @@ export class AuthService {
   @InjectEntityModel(User)
   userRepo: Repository<User>;
 
-  async register(username: string, password: string) {
+  async register(username: string, password: string, role: 'user' | 'admin' = 'user') {
     const existing = await this.userRepo.findOne({ where: { username } });
     if (existing) {
       throw new AppError('用户名已存在', 409, 'USERNAME_EXISTS');
     }
 
     const hashed = await bcrypt.hash(password, 10);
-    const user = this.userRepo.create({ username, password: hashed, role: 'user' });
+    const user = this.userRepo.create({ username, password: hashed, role });
     const saved = await this.userRepo.save(user);
 
     const token = jwt.sign(

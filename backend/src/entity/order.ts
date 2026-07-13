@@ -6,7 +6,6 @@ import {
   ManyToOne,
   JoinColumn,
   Entity,
-  Index,
 } from 'typeorm';
 import { User } from './user';
 import { Product } from './product';
@@ -28,8 +27,7 @@ export class Order {
   @JoinColumn({ name: 'productId' })
   product: Product;
 
-  @Column()
-  @Index()
+  @Column({ unique: true })
   productId: number;
 
   @Column({ type: 'varchar', length: 20, default: 'pending' })

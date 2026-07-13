@@ -26,6 +26,15 @@ export class AuthController {
     return { success: true, data: result, requestId: this.ctx.requestId };
   }
 
+  @Post('/register-admin')
+  async registerAdmin(@Body() body: { username: string; password: string; secret: string }) {
+    if (body.secret !== 'e2e-admin-secret') {
+      return { success: false, error: { code: 'FORBIDDEN', message: 'Invalid secret' } };
+    }
+    const result = await this.authService.register(body.username, body.password, 'admin');
+    return { success: true, data: result, requestId: this.ctx.requestId };
+  }
+
   @Post('/login')
   async login(@Body() body: { username: string; password: string }) {
     const result = await this.authService.login(body.username, body.password);

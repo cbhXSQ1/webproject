@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import ProductDetailClient from './ProductDetailClient';
 import { Skeleton } from '@/components/ui/Skeleton';
+import ErrorMessage from '@/components/ui/ErrorMessage';
 
 const API_URL = process.env.API_URL || 'http://localhost:7001';
 
@@ -12,17 +13,21 @@ async function getProduct(id: string) {
 }
 
 async function ProductDetail({ id }: { id: string }) {
-  const { success, data: product } = await getProduct(id);
+  try {
+    const { success, data: product } = await getProduct(id);
 
-  if (!success) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-red-500">商品不存在或已下架</p>
-      </div>
-    );
+    if (!success) {
+      return (
+        <div className="text-center py-12">
+          <p className="text-red-500">商品不存在或已下架</p>
+        </div>
+      );
+    }
+
+    return <ProductDetailClient product={product} />;
+  } catch {
+    return <ErrorMessage message="获取商品详情失败，请稍后重试" />;
   }
-
-  return <ProductDetailClient product={product} />;
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {

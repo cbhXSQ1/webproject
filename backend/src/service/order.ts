@@ -91,18 +91,9 @@ export class OrderService {
         throw new AppError('订单状态不允许取消', 400, 'INVALID_STATUS');
       }
 
-      const updateResult = await manager.update(
-        Order,
-        { id, status: 'pending' },
-        { status: 'cancelled' },
-      );
-      if (updateResult.affected === 0) {
-        throw new AppError('订单状态已变更，取消失败', 409, 'CONCURRENT_MODIFICATION');
-      }
-
-      order.status = 'cancelled';
       await manager.update(Product, { id: order.productId }, { status: 'active' });
-      return order;
+      await manager.delete(Order, { id });
+      return { cancelled: true, productId: order.productId };
     });
   }
 }
