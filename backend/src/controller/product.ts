@@ -3,14 +3,14 @@ import { Context } from '@midwayjs/koa';
 import { ProductService } from '../service/product';
 import { AuthMiddleware } from '../middleware/auth';
 import { join } from 'path';
-import { writeFileSync, existsSync, mkdirSync } from 'fs';
+import { copyFileSync, existsSync, mkdirSync } from 'fs';
 import { v4 as uuid } from 'uuid';
 
 const uploadDir = join(__dirname, '../../uploads');
 
 interface UploadedFile {
   filename: string;
-  data: Buffer;
+  data: string;
 }
 
 @Controller('/api/products')
@@ -89,7 +89,7 @@ export class ProductController {
       const ext = file.filename.split('.').pop();
       const filename = `${uuid()}.${ext}`;
       const filepath = join(uploadDir, filename);
-      writeFileSync(filepath, file.data);
+      copyFileSync(file.data, filepath);
       paths.push(`/uploads/${filename}`);
     }
 
