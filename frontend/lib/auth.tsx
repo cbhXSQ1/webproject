@@ -26,8 +26,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem('token');
-    if (saved) setToken(saved);
-    setLoading(false);
+    if (saved) {
+      setToken(saved);
+      api.get<{ id: number; username: string; role: 'user' | 'admin' }>('/auth/me')
+        .then(res => setUser(res.data))
+        .catch(() => { localStorage.removeItem('token'); setToken(null); })
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
   }, []);
 
   const login = async (username: string, password: string) => {

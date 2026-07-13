@@ -18,10 +18,11 @@ export class AuthMiddleware {
       }
 
       const token = authHeader.split(' ')[1];
-      let payload: { userId: number; role: string };
+      let payload: { userId: number; username: string; role: string };
       try {
         payload = jwt.verify(token, 'campus-market-jwt-secret') as {
           userId: number;
+          username: string;
           role: string;
         };
       } catch {
@@ -33,7 +34,7 @@ export class AuthMiddleware {
         };
         return;
       }
-      ctx.user = { id: payload.userId, role: payload.role as 'user' | 'admin' };
+      ctx.user = { id: payload.userId, username: payload.username, role: payload.role as 'user' | 'admin' };
       await next();
     };
   }

@@ -8,3 +8,121 @@
 
 
 2026-07-13 16:21:45.271 INFO 51080 [midway:static] starting static serve /uploads/ -> D:\webproject\backend\uploads
+[2K[18D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[18D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D[ Midway ] Auto reload. [add] service\product.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[2K[20D
+src/controller/product.ts(40,4): error TS1241: Unable to resolve signature of method decorator when called as an expression.
+  The runtime will invoke the decorator with 3 arguments, but the decorator expects 1.
+src/controller/product.ts(40,4): error TS1270: Decorator function return type 'void | Function' is not assignable to type 'void | TypedPropertyDescriptor<(body: { title: string; description?: string | undefined; price: number; category?: string | undefined; }) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+  Type 'Function' is not assignable to type 'void | TypedPropertyDescriptor<(body: { title: string; description?: string | undefined; price: number; category?: string | undefined; }) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+src/controller/product.ts(40,21): error TS2554: Expected 0 arguments, but got 1.
+src/controller/product.ts(47,4): error TS1241: Unable to resolve signature of method decorator when called as an expression.
+  The runtime will invoke the decorator with 3 arguments, but the decorator expects 1.
+src/controller/product.ts(47,4): error TS1270: Decorator function return type 'void | Function' is not assignable to type 'void | TypedPropertyDescriptor<(id: string, body: any) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+  Type 'Function' is not assignable to type 'void | TypedPropertyDescriptor<(id: string, body: any) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+src/controller/product.ts(47,21): error TS2554: Expected 0 arguments, but got 1.
+src/controller/product.ts(54,4): error TS1241: Unable to resolve signature of method decorator when called as an expression.
+  The runtime will invoke the decorator with 3 arguments, but the decorator expects 1.
+src/controller/product.ts(54,4): error TS1270: Decorator function return type 'void | Function' is not assignable to type 'void | TypedPropertyDescriptor<(id: string) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+  Type 'Function' is not assignable to type 'void | TypedPropertyDescriptor<(id: string) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+src/controller/product.ts(54,21): error TS2554: Expected 0 arguments, but got 1.
+src/controller/product.ts(61,4): error TS1241: Unable to resolve signature of method decorator when called as an expression.
+  The runtime will invoke the decorator with 3 arguments, but the decorator expects 1.
+src/controller/product.ts(61,4): error TS1270: Decorator function return type 'void | Function' is not assignable to type 'void | TypedPropertyDescriptor<(id: string, files: any[]) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+  Type 'Function' is not assignable to type 'void | TypedPropertyDescriptor<(id: string, files: any[]) => Promise<{ success: boolean; data: Product; requestId: string; }>>'.
+src/controller/product.ts(61,21): error TS2554: Expected 0 arguments, but got 1.
+
+[ Midway ] Auto reload. [add] controller\product.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D[ Midway ] Auto reload. [change] controller\product.ts
+[2K[20D[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D[ Midway ] Auto reload. [change] service\product.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D[2K[20D
+src/controller/product.ts(65,21): error TS2304: Cannot find name 'uploadDir'.
+src/controller/product.ts(66,17): error TS2304: Cannot find name 'uploadDir'.
+src/controller/product.ts(73,29): error TS2304: Cannot find name 'uploadDir'.
+
+[ Midway ] Auto reload. [change] service\product.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[2K[20D
+src/controller/product.ts(65,21): error TS2304: Cannot find name 'uploadDir'.
+src/controller/product.ts(66,17): error TS2304: Cannot find name 'uploadDir'.
+src/controller/product.ts(73,29): error TS2304: Cannot find name 'uploadDir'.
+
+[ Midway ] Auto reload. [add] service\order.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D[2K[20D
+src/service/order.ts(42,13): error TS18046: 'e' is of type 'unknown'.
+src/service/order.ts(42,47): error TS18046: 'e' is of type 'unknown'.
+
+[ Midway ] Auto reload. [add] controller\order.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D[2K[20D
+src/controller/product.ts(65,21): error TS2304: Cannot find name 'uploadDir'.
+src/controller/product.ts(66,17): error TS2304: Cannot find name 'uploadDir'.
+src/controller/product.ts(73,29): error TS2304: Cannot find name 'uploadDir'.
+
+[ Midway ] Auto reload. [change] service\order.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[ Midway ] Auto reload. [change] controller\product.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[ Midway ] Auto reload. [change] service\order.ts
+[2K[20D[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[ Midway ] Auto reload. [change] controller\order.ts
+[2K[20D[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[ Midway ] Auto reload. [change] middleware\auth.ts
+[2K[20D[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[ Midway ] Auto reload. [change] entity\order.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D[ Midway ] Auto reload. [change] service\order.ts
+[2K[20D[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D[ Midway ] Auto reload. [add] service\favorite.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D[ Midway ] Auto reload. [add] controller\favorite.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D[ Midway ] Auto reload. [add] service\admin.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D[ Midway ] Auto reload. [add] controller\admin.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[2K[20D
+src/controller/auth.ts(16,83): error TS2339: Property 'username' does not exist on type '{ id: number; role: "user" | "admin"; }'.
+
+[ Midway ] Auto reload. [change] controller\auth.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[2K[20D
+src/controller/auth.ts(16,83): error TS2339: Property 'username' does not exist on type '{ id: number; role: "user" | "admin"; }'.
+
+[ Midway ] Auto reload. [change] service\auth.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D[2K[20D
+src/middleware/auth.ts(23,9): error TS2741: Property 'username' is missing in type '{ userId: number; role: string; }' but required in type '{ userId: number; username: string; role: string; }'.
+src/middleware/auth.ts(36,40): error TS2353: Object literal may only specify known properties, and 'username' does not exist in type '{ id: number; role: "user" | "admin"; }'.
+
+[ Midway ] Auto reload. [change] middleware\auth.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D[2K[20D
+src/middleware/auth.ts(23,9): error TS2741: Property 'username' is missing in type '{ userId: number; role: string; }' but required in type '{ userId: number; username: string; role: string; }'.
+
+[ Midway ] Auto reload. [change] interface.ts
+[2K[20D[ Midway ] Pre Process Force Exit.
+[2J[0f
+[2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D/ Midway Restarting [2K[20D- Midway Restarting [2K[20D\ Midway Restarting [2K[20D[ Midway ] Auto reload. [change] middleware\auth.ts

@@ -56,7 +56,11 @@ export const api = {
       headers,
       body: formData,
     });
-    return res.json() as Promise<ApiResponse<T>>;
+    const json = await res.json() as ApiResponse<T>;
+    if (!json.success) {
+      throw new ApiError(json.error?.message || '上传失败', json.error?.code || 'UPLOAD_FAILED', res.status);
+    }
+    return json;
   },
 };
 

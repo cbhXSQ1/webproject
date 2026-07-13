@@ -24,7 +24,7 @@ export class AuthService {
     const saved = await this.userRepo.save(user);
 
     const token = jwt.sign(
-      { userId: saved.id, role: saved.role },
+      { userId: saved.id, username: saved.username, role: saved.role },
       'campus-market-jwt-secret',
       { expiresIn: '7d' },
     );
@@ -53,7 +53,7 @@ export class AuthService {
     }
 
     const token = jwt.sign(
-      { userId: user.id, role: user.role },
+      { userId: user.id, username: user.username, role: user.role },
       'campus-market-jwt-secret',
       { expiresIn: '7d' },
     );
