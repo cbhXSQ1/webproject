@@ -7,5 +7,6 @@ logs/
 *.db-journal
 backend/uploads/*
 !backend/uploads/.gitkeep
+!backend/uploads/tmp/.gitkeep
 .next/
 .turbo/
