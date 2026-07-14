@@ -58,7 +58,9 @@ export default async function HomePage({
 
   return (
     <div>
-      <SearchBar />
+      <Suspense fallback={<div className="h-10" />}>
+        <SearchBar />
+      </Suspense>
       <Suspense
         fallback={
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
