@@ -12,7 +12,7 @@ export default {
         database: join(__dirname, '../../data.db'),
         synchronize: true,
         logging: false,
-        entities: ['**/entity/*.ts'],
+        entities: ['**/entity/*.ts', '**/entity/*.js'],
       },
     },
   },

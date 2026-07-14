@@ -1,0 +1,89 @@
+Docker 操作说明
+===============
+
+本文件供未安装 Docker 的同学参考。以下步骤在 Windows 11 上验证。
+
+
+一、安装 Docker Desktop
+-----------------------
+
+1. 访问 https://www.docker.com/products/docker-desktop/
+2. 下载 Windows 版本，运行安装程序
+3. 安装时选择 "Use WSL 2 instead of Hyper-V"（推荐）
+4. 安装完成后重启电脑
+5. 启动 Docker Desktop，等待右下角图标变绿
+6. 打开终端，验证安装：
+   docker --version
+   docker compose version
+
+
+二、构建并启动
+--------------
+
+在项目根目录执行：
+
+   docker compose up -d --build
+
+首次构建约 3-5 分钟（下载基础镜像 + npm install）。
+-d 表示后台运行，--build 强制重新构建镜像。
+
+查看运行状态：
+   docker compose ps
+
+查看日志：
+   docker compose logs -f
+
+
+三、生成演示数据
+----------------
+
+后端容器启动后，进入容器执行种子脚本：
+
+   docker compose exec backend node seed.js
+
+预期输出：
+   演示数据已写入 data.db
+     admin / admin123
+     seller / 123456
+     buyer / 123456
+     6 个已上架商品 + 1 个待审核 + 1 个已售出
+
+
+四、访问
+--------
+
+浏览器打开 http://localhost:3000
+
+测试账号：admin / admin123
+
+
+五、停止
+--------
+
+   docker compose down
+
+如需同时删除数据卷（数据库和上传文件）：
+   docker compose down -v
+
+
+六、常见问题
+------------
+
+Q: 端口被占用
+A: 修改 docker-compose.yml 中的 ports 映射，如 "3001:3000"
+
+Q: 构建失败
+A: 删除 node_modules 和 dist 目录后重试
+   docker compose build --no-cache
+
+Q: 前端页面打不开
+A: 检查后端是否启动成功
+   docker compose logs backend
+   如果看到 "EADDRINUSE"，说明端口冲突
+
+Q: 镜像在哪
+A: 构建完成后，镜像存储在 Docker Desktop 内
+   导出镜像：
+   docker save campus-market-frontend campus-market-backend -o campus-market.tar
+   导入镜像：
+   docker load -i campus-market.tar
