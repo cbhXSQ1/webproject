@@ -1,6 +1,11 @@
 import { join } from 'path';
 
 export default {
+  midwayLogger: {
+    default: {
+      disableConsole: true,
+    },
+  },
   typeorm: {
     dataSource: {
       default: {
