@@ -16,7 +16,9 @@ export default function NavBar() {
           {user ? (
             <>
               <span className="text-base text-gray-600">{user.username}</span>
-              <Link href="/publish" className="text-base text-blue-600 hover:underline">发布</Link>
+              {!isAdmin && (
+                <Link href="/publish" className="text-base text-blue-600 hover:underline">发布</Link>
+              )}
               {!isAdmin && (
                 <>
                   <Link href="/favorites" className="text-base text-blue-600 hover:underline">收藏</Link>
