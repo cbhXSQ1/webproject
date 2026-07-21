@@ -1,53 +1,29 @@
 问题处理报告
 
-1. 图片上传内容错误
+一、性能问题
 
-发布商品时上传的图片文件在磁盘上只有几十字节，浏览器请求这些图片时返回的不是图片数据而是临时文件路径。排查发现 Midway.js 的 upload 组件在 file 模式下，file.data 字段是临时文件路径字符串而非 Buffer，而我们用 writeFileSync 直接把这个路径字符串当文件内容写入了目标目录。修复方式是把 writeFileSync 改为 copyFileSync，从临时目录拷贝到 uploads 目录。修复后需删除已损坏的旧文件，同时之前发布过的商品因为数据库中存的仍是旧路径，页面刷新时会产生大量 404 日志。
+第一个问题是 SSR 页面的错误边界。首页商品列表和商品详情页都是 Next.js 服务端组件，通过 fetch 直接请求后端接口。最初这些 fetch 调用没有任何异常处理。当后端服务未启动或网络不通时，res.json() 抛出未捕获的异常，Next.js 渲染的是框架默认的 500 错误页面，而不是组件内定义的友好提示。用户看到的是一整页技术错误信息，无法判断是自己网络问题还是服务挂了。
 
-2. 暗色模式下文字不可见
+定位这个问题的过程比较直接，在浏览器 DevTools 的 Network 面板可以看到 fetch 请求状态为 failed，但前端页面并没有展示对应的错误状态组件，说明异常没有被组件层捕获。查看 ProductList 和 ProductDetail 组件的代码，发现 async 函数中直接 await 了 fetch 的结果，没有 try/catch 或其他错误处理。
 
-用户在 Windows 系统暗色模式下打开页面，输入框文字和部分标题文字显示为白色，与白色背景融为一体。原因是 Next.js 脚手架默认的 globals.css 包含媒体查询 prefers-color-scheme: dark，在暗色模式下将 HTML 前景色设为浅灰。页面中部分元素未显式设置 text-gray-900 等颜色类，继承了 body 的浅色文字。修复方式是删除 globals.css 中的暗色模式媒体查询代码，将所有 input、textarea、select 以及 h1 标题统一加上显式的文字颜色类。
+修复分两步。第一步是对 fetch 调用增加错误捕获，最初用了 try/catch 但 ESLint 的 react-hooks/error-boundaries 规则不允许在 catch 块中返回 JSX，于是改为 .catch(() => null) 模式。第二步是区分三种状态：网络异常时 result 为 null，渲染 ErrorMessage 提示用户检查网络；API 返回 success 为 false 时同样渲染错误信息；success 为 true 但 items 为空数组时渲染 EmptyState。三个状态各自对应不同的 UI 反馈。
 
-3. 商品图片在页面中无法显示
+验证方式是先启动项目确保正常加载，然后关闭后端服务刷新页面，确认首页显示"获取商品列表失败"而非 500 错误页。重新启动后端，页面恢复正常。
 
-即使上传接口修复后，前端详情页和列表页中的图片仍然显示为浏览器默认的裂图占位符。原因是使用了 next/image 组件来加载通过 Next.js rewrites 代理的本地图片路径 /uploads/*，next/image 内部的图片优化机制无法正确处理这种代理路径。修复方式是将 ProductCard 和 ProductDetailClient 中的 next/image 换为原生 img 标签。ESLint 会报告 no-img-element 警告，属于预期行为。
+另一个性能相关的问题是测试日志的输出量。后端测试用 Midway.js 内置的测试框架，每个测试套件启动时都会创建完整应用实例。应用实例在启动时会输出一堆 INFO 级别日志，而测试过程中触发的 4xx 错误响应也被 logger 以 ERROR 级别打印。实际上这些错误都是测试用例有意触发的，比如注册重复用户名期待返回 409、错误密码期待返回 401、并发购买失败期待返回 409。这些预期内的错误日志让测试输出非常嘈杂，难以定位真正的问题。修复方式是在 config.unittest.ts 中将 midwayLogger 的默认实例设为 disableConsole，测试输出只保留测试框架本身的 PASS/FAIL 结果。
 
-4. 并发购买竞态条件
+二、竞态问题
 
-核心需求要求单件商品只能被一人购买。初始方案是在下单时先查询商品状态，判断为 active 再更新为 sold 并创建订单。这个读-判断-写模式存在 TOCTOU 窗口，两个请求可能同时读到 active 状态。修复方式是使用数据库事务包裹条件更新语句：UPDATE product SET status='sold' WHERE id=? AND status='active'，通过检查 affected rows 判断是否抢到商品。同时 productId 字段加 UNIQUE 约束作为第二道防线。但 UNIQUE 约束引入新问题：取消订单后取消行仍占用 productId，导致商品无法重新被购买。最终方案是取消订单时删除订单行而非标记 cancelled，释放 UNIQUE 约束同时恢复商品状态。
+竞态问题出现在并发购买场景。需求要求单件商品或有限库存只能被一个有效订单占用，多人同时购买时不能重复成交或超卖。这个问题是本次作业的核心考察点之一。
 
-并发测试模拟 10 个用户同时请求购买同一商品，10 次中仅首发出请求的 1 次成功返回 200，其余 9 次均返回 409 PRODUCT_SOLD。
+最初的实现方案思路是先在 Service 中查询商品状态，如果 status 为 active 就更新为 sold 并创建订单。这是一个典型的读-判断-写模式，存在 TOCTOU 窗口。假设两个请求几乎同时到达，都读到了 status=active，两个请求都认为自己可以购买，导致生成两条订单记录。
 
-5. SSR 页面异常处理缺失
+修复方案采用数据库事务内条件更新。在 SQLite 事务中执行：BEGIN TRANSACTION; UPDATE product SET status='sold' WHERE id=? AND status='active'; 然后检查 affected rows，如果为 0 说明商品已被其他人抢走，直接回滚事务并返回错误。如果 affected rows 为 1 则继续插入订单记录并提交事务。这里依赖的是 SQLite 的写事务串行化特性，第一个进入写事务的请求成功更新并持有锁，后续请求在 WHERE 条件中看不到 active 状态。
 
-Next.js 服务端组件在 fetch 后端接口时未做异常处理。当后端不可用或返回异常响应时，res.json() 抛出未捕获异常，Next.js 渲染默认 500 错误页而非友好提示。修复方式是将 fetch 改为 .catch(() => null) 模式，并通过判断返回值区分三种情况：网络异常（result 为 null）、API 返回错误（success 为 false）、正常空结果（items 为空数组），分别渲染 ErrorMessage 或 EmptyState 组件。
+除了条件更新这道防线，还设置了第二道防线：Order 表的 productId 字段设置 UNIQUE 约束。理论上有了事务内条件更新已经足够保证不超卖，但 UNIQUE 约束提供了防御性保障，即使未来有人修改代码时误删了条件更新的 WHERE 子句，数据库层面仍然会拒绝重复订单。
 
-ESLint 规则 react-hooks/error-boundaries 会标记 try/catch 中返回 JSX 的代码，因此改用 .catch() 链式调用避免 JSX 出现在 catch 块中。
+但 UNIQUE 约束带来了一个连锁问题。取消订单的原始设计是将订单状态从 pending 更新为 cancelled，同时将商品状态恢复为 active。问题在于取消后的订单行仍然占用 productId，UNIQUE 约束阻止任何人再次购买该商品。修复方式是取消订单时直接删除订单行而非修改状态，释放 UNIQUE 约束的同时恢复商品状态。删除和恢复放在同一事务中保证原子性。
 
-6. 测试与开发服务端口冲突
+并发测试使用了 Midway.js 提供的测试框架。在 beforeAll 中创建测试商品和 10 个买家账号，然后使用 Promise.all 同时发起 10 个购买请求。断言仅 1 个请求返回 success 为 true，其余 9 个返回 error.code 为 PRODUCT_SOLD。额外断言商品状态最终为 sold，数据库中仅存在 1 条订单记录。测试通过 --runInBand 串行执行，因为 Midway.js 测试框架需要在固定端口启动应用实例，并行会导致端口冲突。
 
-后端测试使用 Midway.js 的 createApp 启动真实服务并绑定 7001 端口。当 npm run dev 已启动开发服务器时，测试进程无法绑定同一端口，所有 5 个测试套件全部报 EADDRINUSE 失败。解决方式是在运行 npm run check 前先停止开发服务器，或单独运行 npm run test -w backend。测试配置文件 config.unittest.ts 中使用了独立的数据库文件 data-test.db 避免污染开发数据，但端口问题未能通过配置独立端口解决，因为 Midway.js 测试框架的 createApp 直接读取 config.default.ts 中的端口配置。
-
-7. 测试日志噪音
-
-后端测试运行时输出大量 ERROR 级别的日志，包括用户名已存在、密码错误、商品已售出等字样。这些其实是测试用例预期触发的错误响应，Midway.js 的日志组件将所有 4xx HTTP 响应当作 ERROR 记录。修复方式是在 config.unittest.ts 中配置 midwayLogger.default.disableConsole 为 true。
-
-8. 登录状态持久化导致串号
-
-JWT token 默认存储在 localStorage 中，关闭浏览器后仍然保留。如果在公共电脑上管理员登录后未退出，下一个使用者打开浏览器即可直接操作管理员功能。修复方式是将 localStorage 改为 sessionStorage，关闭浏览器窗口后 token 自动清除。
-
-9. 管理员权限边界不清
-
-管理员登录后导航栏仍然显示发布、收藏、订单等普通用户功能入口，商品详情页也有购买和收藏按钮。虽然管理员实际不应该执行这些操作，但 UI 层面未做区分。修复方式是在导航栏组件中根据 role 判断，管理员仅显示管理入口；商品详情页隐藏购买和收藏按钮；发布页面增加管理员重定向逻辑。此外管理员也不应该能看到审核中和已售出的商品被 Agent 技能搜索到，通过在商品列表 API 中过滤 status 为 active 实现。
-
-10. 用户交互流程缺失
-
-初始版本中收藏页面只有商品列表没有取消收藏功能，订单页面只显示状态文字无法取消或确认收货。后续增加了取消收藏按钮、取消订单按钮以及确认到货按钮。确认到货由买家操作，将订单状态从 pending 更新为 completed，买卖双方均可看到状态变更。
-
-11. Next.js 构建时 Turbopack 警告
-
-每次执行 next build 时控制台输出 ReferenceError: location is not defined，但不影响构建结果。排查发现 SearchBar 组件中使用的 useSearchParams hook 在静态生成阶段访问浏览器全局对象 location，Turbopack 将其记录为参考信息而非错误。用 Suspense 包裹 SearchBar 组件后警告仍然存在，属于 Next.js 16 Turbopack 的已知行为。
-
-12. Git 仓库文件管理
-
-首次推送后仓库中包含了不应提交的文件，包括教师下发的课件图片和文档、Next.js 脚手架自带的示例文件如 AGENTS.md 和默认 SVG 图标、Midway.js 的示例控制器和中间件、npm run check 的运行日志。通过 .gitignore 统一忽略后，对已追踪文件执行 git rm --cached 从索引移除但保留本地文件，确保后续推送不再包含这些内容。
+验证过程中还发现了一个细节：并发测试在每次运行后需要重置商品状态，因为前一次测试已经把商品变成了 sold。解决方法是在测试的 beforeAll 中通过原始 SQL UPDATE 将商品状态重置为 active，绕过 Service 层的业务校验。
