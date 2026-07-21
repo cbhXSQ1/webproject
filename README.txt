@@ -4,8 +4,7 @@
 一、GitHub 仓库地址
 ------------------
 
-[填写仓库地址]
-私有仓库需邀请：sunshinezxf@hotmail.com
+https://github.com/cbhXSQ1/webproject
 
 
 二、Docker 启动
@@ -32,9 +31,3 @@ docker-compose.yml 中已配置以下数据卷：
   docker compose exec backend node seed.js
 
 演示账号：admin / admin123
-
-
-四、Web 服务公网访问地址
-------------------------
-
-（无）

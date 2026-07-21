@@ -15,9 +15,11 @@ const statusMap: Record<string, string> = {
 
 interface OrderItem {
   id: number;
+  productId?: number;
   status: string;
-  product?: { title: string; price: number };
-  buyer?: { username: string };
+  createdAt: string;
+  product?: { id: number; title: string; price: number; images: string[] };
+  buyer?: { id: number; username: string };
 }
 
 interface OrdersData {
@@ -31,55 +33,95 @@ export default function OrdersPage() {
   const [data, setData] = useState<OrdersData>({ asBuyer: [], asSeller: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [cancelling, setCancelling] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) {
-      router.push('/login');
-      return;
-    }
+  const fetchOrders = () => {
+    setLoading(true);
     api
       .get('/orders')
       .then((res) => setData(res.data as OrdersData))
       .catch((e: unknown) => setError(e instanceof Error ? e.message : '获取失败'))
       .finally(() => setLoading(false));
-  }, [user, authLoading, router]);
+  };
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) { router.push('/login'); return; }
+    fetchOrders();
+  }, [user, authLoading]);
+
+  const cancelOrder = async (id: number) => {
+    if (!confirm('确认取消该订单？商品将重新上架。')) return;
+    setCancelling(id);
+    try {
+      await api.put(`/orders/${id}/cancel`);
+      fetchOrders();
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : '操作失败');
+    } finally {
+      setCancelling(null);
+    }
+  };
 
   if (authLoading || loading) return <Spinner />;
-  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />;
+  if (error) return <ErrorMessage message={error} onRetry={fetchOrders} />;
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">我的订单</h1>
       {!data.asBuyer.length && !data.asSeller.length && <EmptyState message="暂无订单" />}
+
       {data.asBuyer.length > 0 && (
         <section className="mb-8">
           <h2 className="text-lg font-semibold mb-3">我购买的</h2>
           {data.asBuyer.map((order) => (
-            <div
-              key={order.id}
-              className="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center"
-            >
-              <div>
-                <p className="font-medium">{order.product?.title}</p>
-                <p className="text-sm text-gray-500">¥{order.product?.price}</p>
+            <div key={order.id} className="bg-white rounded-lg shadow p-4 mb-3">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p
+                    className="font-medium text-gray-900 cursor-pointer hover:text-blue-600"
+                    onClick={() => router.push(`/products/${order.product?.id}`)}
+                  >
+                    {order.product?.title}
+                  </p>
+                  <p className="text-sm text-red-500 font-bold">¥{order.product?.price}</p>
+                  {order.product?.images?.[0] && (
+                    <img src={order.product.images[0]} alt="" className="w-12 h-12 object-cover rounded mt-2" />
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm text-gray-600">{statusMap[order.status]}</span>
+                  {order.status === 'pending' && (
+                    <button
+                      onClick={() => cancelOrder(order.id)}
+                      disabled={cancelling === order.id}
+                      className="px-3 py-1 text-sm text-red-500 border border-red-300 rounded hover:bg-red-50 disabled:opacity-50"
+                    >
+                      {cancelling === order.id ? '取消中...' : '取消订单'}
+                    </button>
+                  )}
+                </div>
               </div>
-              <span className="text-sm text-gray-600">{statusMap[order.status]}</span>
             </div>
           ))}
         </section>
       )}
+
       {data.asSeller.length > 0 && (
         <section>
           <h2 className="text-lg font-semibold mb-3">卖出的</h2>
           {data.asSeller.map((order) => (
-            <div
-              key={order.id}
-              className="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center"
-            >
+            <div key={order.id} className="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center">
               <div>
-                <p className="font-medium">{order.product?.title}</p>
-                <p className="text-sm text-gray-500">买家：{order.buyer?.username}</p>
+                <p
+                  className="font-medium text-gray-900 cursor-pointer hover:text-blue-600"
+                  onClick={() => router.push(`/products/${order.product?.id}`)}
+                >
+                  {order.product?.title}
+                </p>
+                <p className="text-sm text-gray-500">
+                  ¥{order.product?.price} | 买家：{order.buyer?.username}
+                </p>
               </div>
               <span className="text-sm text-gray-600">{statusMap[order.status]}</span>
             </div>
