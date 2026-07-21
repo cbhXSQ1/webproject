@@ -10,4 +10,7 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 !backend/uploads/tmp/.gitkeep
 .next/
-.turbo/frontend/test-results/
+.turbo/
+frontend/test-results/
+演示录屏.mp4
+opencode调用.png

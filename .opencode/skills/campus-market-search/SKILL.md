@@ -1,3 +1,8 @@
+---
+name: campus-market-search
+description: Use when the user wants to search or browse products on the campus second-hand marketplace. Trigger keywords: 搜索、找、有没有、二手、商品、东西在卖. Also use when asking what items are available for sale.
+---
+
 # 校园二手商品搜索
 
 ## 触发条件
