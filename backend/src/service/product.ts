@@ -42,9 +42,9 @@ export class ProductService {
     return { items, total, page, pageSize };
   }
 
-  async detail(id: number): Promise<Product> {
+  async detail(id: number) {
     const product = await this.productRepo.findOne({
-      where: { id, status: 'active' },
+      where: { id },
       relations: ['seller'],
       select: {
         seller: { id: true, username: true },

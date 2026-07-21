@@ -1,2 +1,0 @@
-1. 关于 VSCode 中 Skills 安装的问题。课上我们只演示了 Cursor 这个 IDE，它的 skills 的安装路径是在 工程目录下的 .cursor/skills/「技能名称」/SKILL.md ；VSCode 是在 工程目录下的 .github/skills/「技能名称」/SKILL.md；
-2. 关于大作业后端技术要求概要中的 Web 服务能力接入 WorkBuddy，这个是腾讯出的一款办公助手，支持本地安装 skill；如果有同学本身有用其他的这一类软件（小龙虾系列产品、扣子等）且其也支持自定义 Skill的安装，也是可以的。

@@ -12,5 +12,35 @@ backend/uploads/*
 .next/
 .turbo/
 frontend/test-results/
-演示录屏.mp4
+
+# 录屏和截图
+*.mp4
 opencode调用.png
+
+# 运行时生成
+npmcheck.txt
+需求汇总.md
+
+# 课件资料（本地保留，不提交）
+大作业选题.txt
+后端技术概要.png
+前端技术概要.png
+前后端通信与测试技术概要.png
+似乎是通信与测试课件对作业的要求.txt
+老师在微信的回应.txt
+新要求.png
+
+# 脚手架自带
+frontend/AGENTS.md
+frontend/CLAUDE.md
+frontend/README.md
+frontend/public/file.svg
+frontend/public/globe.svg
+frontend/public/next.svg
+frontend/public/vercel.svg
+frontend/public/window.svg
+backend/src/controller/home.controller.ts
+backend/src/filter/default.filter.ts
+backend/src/filter/notfound.filter.ts
+backend/src/middleware/report.middleware.ts
+backend/test/controller/home.test.ts
