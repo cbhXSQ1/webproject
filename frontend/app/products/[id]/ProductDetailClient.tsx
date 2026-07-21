@@ -24,6 +24,7 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
   const [buying, setBuying] = useState(false);
   const [error, setError] = useState('');
   const [imgIndex, setImgIndex] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
   const images = product.images || [];
 
   const prevImage = () => setImgIndex((i) => (i > 0 ? i - 1 : images.length - 1));
@@ -77,7 +78,8 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
               <img
                 src={images[imgIndex]}
                 alt={product.title}
-                className="w-full h-full object-cover rounded"
+                className="w-full h-full object-cover rounded cursor-pointer"
+                onClick={() => setLightbox(true)}
               />
               {images.length > 1 && (
                 <>
@@ -137,6 +139,51 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
           </div>
         </div>
       </div>
+
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            className="absolute top-4 right-4 text-white text-3xl hover:text-gray-300"
+            onClick={() => setLightbox(false)}
+          >
+            x
+          </button>
+          <img
+            src={images[imgIndex]}
+            alt={product.title}
+            className="max-h-[90vh] max-w-[90vw] object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+          {images.length > 1 && (
+            <>
+              <button
+                onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 rounded-full text-white text-xl hover:bg-white/40"
+              >
+                &lt;
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 rounded-full text-white text-xl hover:bg-white/40"
+              >
+                &gt;
+              </button>
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
+                {images.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={(e) => { e.stopPropagation(); setImgIndex(i); }}
+                    className={`w-2.5 h-2.5 rounded-full ${i === imgIndex ? 'bg-white' : 'bg-white/40'}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
