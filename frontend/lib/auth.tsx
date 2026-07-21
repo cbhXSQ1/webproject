@@ -22,7 +22,7 @@ const AuthContext = createContext<AuthContextType>(null!);
 
 function getInitialToken(): string | null {
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('token');
+    return sessionStorage.getItem('token');
   }
   return null;
 }
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
       })
       .catch(() => {
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
         setToken(null);
         setLoading(false);
       });
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username,
       password,
     });
-    localStorage.setItem('token', res.data.token);
+    sessionStorage.setItem('token', res.data.token);
     setToken(res.data.token);
     setUser(res.data.user);
   };
@@ -62,13 +62,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username,
       password,
     });
-    localStorage.setItem('token', res.data.token);
+    sessionStorage.setItem('token', res.data.token);
     setToken(res.data.token);
     setUser(res.data.user);
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
     setToken(null);
     setUser(null);
   };

@@ -24,6 +24,10 @@ export default function PublishPage() {
     router.push('/login');
     return null;
   }
+  if (user.role === 'admin') {
+    router.push('/');
+    return null;
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
