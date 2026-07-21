@@ -96,4 +96,19 @@ export class OrderService {
       return { cancelled: true, productId: order.productId };
     });
   }
+
+  async complete(id: number, userId: number) {
+    const order = await this.orderRepo.findOne({ where: { id } });
+    if (!order) {
+      throw new AppError('订单不存在', 404, 'ORDER_NOT_FOUND');
+    }
+    if (order.buyerId !== userId) {
+      throw new AppError('无权操作', 403, 'FORBIDDEN');
+    }
+    if (order.status !== 'pending') {
+      throw new AppError('订单状态不允许此操作', 400, 'INVALID_STATUS');
+    }
+    order.status = 'completed';
+    return this.orderRepo.save(order);
+  }
 }

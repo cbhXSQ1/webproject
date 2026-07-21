@@ -34,6 +34,7 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [cancelling, setCancelling] = useState<number | null>(null);
+  const [completing, setCompleting] = useState<number | null>(null);
 
   const fetchOrders = () => {
     setLoading(true);
@@ -60,6 +61,19 @@ export default function OrdersPage() {
       alert(e instanceof Error ? e.message : '操作失败');
     } finally {
       setCancelling(null);
+    }
+  };
+
+  const completeOrder = async (id: number) => {
+    if (!confirm('确认已收到商品？')) return;
+    setCompleting(id);
+    try {
+      await api.put(`/orders/${id}/complete`);
+      fetchOrders();
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : '操作失败');
+    } finally {
+      setCompleting(null);
     }
   };
 
@@ -92,13 +106,22 @@ export default function OrdersPage() {
                 <div className="flex items-center gap-3">
                   <span className="text-sm text-gray-600">{statusMap[order.status]}</span>
                   {order.status === 'pending' && (
-                    <button
-                      onClick={() => cancelOrder(order.id)}
-                      disabled={cancelling === order.id}
-                      className="px-3 py-1 text-sm text-red-500 border border-red-300 rounded hover:bg-red-50 disabled:opacity-50"
-                    >
-                      {cancelling === order.id ? '取消中...' : '取消订单'}
-                    </button>
+                    <>
+                      <button
+                        onClick={() => completeOrder(order.id)}
+                        disabled={completing === order.id || cancelling === order.id}
+                        className="px-3 py-1 text-sm text-green-600 border border-green-300 rounded hover:bg-green-50 disabled:opacity-50"
+                      >
+                        {completing === order.id ? '确认中...' : '确认到货'}
+                      </button>
+                      <button
+                        onClick={() => cancelOrder(order.id)}
+                        disabled={cancelling === order.id || completing === order.id}
+                        className="px-3 py-1 text-sm text-red-500 border border-red-300 rounded hover:bg-red-50 disabled:opacity-50"
+                      >
+                        {cancelling === order.id ? '取消中...' : '取消订单'}
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

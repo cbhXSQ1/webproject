@@ -36,4 +36,10 @@ export class OrderController {
     const result = await this.orderService.cancel(parseInt(id), this.ctx.user.id);
     return { success: true, data: result, requestId: this.ctx.requestId };
   }
+
+  @Put('/:id/complete', { middleware: [AuthMiddleware] })
+  async complete(@Param('id') id: string) {
+    const result = await this.orderService.complete(parseInt(id), this.ctx.user.id);
+    return { success: true, data: result, requestId: this.ctx.requestId };
+  }
 }
