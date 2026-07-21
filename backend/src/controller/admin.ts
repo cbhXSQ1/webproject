@@ -33,6 +33,20 @@ export class AdminController {
     return { success: true, data: result, requestId: this.ctx.requestId };
   }
 
+  @Get('/products/active')
+  async activeProducts() {
+    this.ensureAdmin();
+    const result = await this.adminService.activeProducts();
+    return { success: true, data: result, requestId: this.ctx.requestId };
+  }
+
+  @Put('/products/:id/delist')
+  async delist(@Param('id') id: string) {
+    this.ensureAdmin();
+    const result = await this.adminService.delist(parseInt(id));
+    return { success: true, data: result, requestId: this.ctx.requestId };
+  }
+
   private ensureAdmin() {
     if (this.ctx.user.role !== 'admin') {
       throw new AppError('无权限，仅管理员可操作', 403, 'FORBIDDEN');

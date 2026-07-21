@@ -2,20 +2,34 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+const CATEGORIES = ['书籍', '电子', '生活', '服饰', '运动', '其他'];
+
 export default function SearchBar() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
+  const [category, setCategory] = useState(searchParams.get('category') || '');
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
     if (keyword) params.set('keyword', keyword);
+    if (category) params.set('category', category);
     router.push(`/?${params.toString()}`);
   };
 
   return (
     <form onSubmit={handleSearch} className="flex gap-2 mb-6">
+      <select
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+        className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
+      >
+        <option value="">全部分类</option>
+        {CATEGORIES.map((cat) => (
+          <option key={cat} value={cat}>{cat}</option>
+        ))}
+      </select>
       <input
         type="text"
         value={keyword}

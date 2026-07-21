@@ -7,17 +7,18 @@ import ErrorMessage from '@/components/ui/ErrorMessage';
 
 const API_URL = process.env.API_URL || 'http://localhost:7001';
 
-async function getProducts(keyword?: string) {
+async function getProducts(keyword?: string, category?: string) {
   const params = new URLSearchParams();
   if (keyword) params.set('keyword', keyword);
+  if (category) params.set('category', category);
   const res = await fetch(`${API_URL}/api/products?${params.toString()}`, {
     cache: 'no-store',
   });
   return res.json();
 }
 
-async function ProductList({ keyword }: { keyword?: string }) {
-  const result = await getProducts(keyword).catch(() => null);
+async function ProductList({ keyword, category }: { keyword?: string; category?: string }) {
+  const result = await getProducts(keyword, category).catch(() => null);
   if (!result) {
     return <ErrorMessage message="获取商品列表失败，请稍后重试" />;
   }
@@ -28,7 +29,7 @@ async function ProductList({ keyword }: { keyword?: string }) {
   }
 
   if (!data.items.length) {
-    return <EmptyState message={keyword ? `未找到"${keyword}"相关商品` : '暂无商品'} />;
+    return <EmptyState message={keyword || category ? '没有匹配的商品' : '暂无商品'} />;
   }
 
   return (
@@ -52,7 +53,7 @@ async function ProductList({ keyword }: { keyword?: string }) {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ keyword?: string }>;
+  searchParams: Promise<{ keyword?: string; category?: string }>;
 }) {
   const params = await searchParams;
 
@@ -70,7 +71,7 @@ export default async function HomePage({
           </div>
         }
       >
-        <ProductList keyword={params.keyword} />
+        <ProductList keyword={params.keyword} category={params.category} />
       </Suspense>
     </div>
   );

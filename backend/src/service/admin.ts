@@ -35,4 +35,22 @@ export class AdminService {
     product.status = 'removed';
     return this.productRepo.save(product);
   }
+
+  async activeProducts() {
+    return this.productRepo.find({
+      where: { status: 'active' },
+      relations: ['seller'],
+      select: { seller: { id: true, username: true } },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async delist(id: number) {
+    const product = await this.productRepo.findOne({ where: { id, status: 'active' } });
+    if (!product) {
+      throw new AppError('商品不存在或已下架', 404, 'PRODUCT_NOT_FOUND');
+    }
+    product.status = 'removed';
+    return this.productRepo.save(product);
+  }
 }
