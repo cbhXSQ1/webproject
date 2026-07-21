@@ -33,7 +33,7 @@ async function ProductList({ keyword, category }: { keyword?: string; category?:
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
       {data.items.map(
         (product: {
           id: number;
@@ -64,7 +64,7 @@ export default async function HomePage({
       </Suspense>
       <Suspense
         fallback={
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <ProductCardSkeleton key={i} />
             ))}
