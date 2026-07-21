@@ -23,6 +23,11 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
   const router = useRouter();
   const [buying, setBuying] = useState(false);
   const [error, setError] = useState('');
+  const [imgIndex, setImgIndex] = useState(0);
+  const images = product.images || [];
+
+  const prevImage = () => setImgIndex((i) => (i > 0 ? i - 1 : images.length - 1));
+  const nextImage = () => setImgIndex((i) => (i < images.length - 1 ? i + 1 : 0));
 
   const handleBuy = async () => {
     if (!user) {
@@ -66,13 +71,40 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="h-64 bg-gray-100 rounded flex items-center justify-center">
-          {product.images?.[0] ? (
-            <img
-              src={product.images[0]}
-              alt={product.title}
-              className="w-full h-full object-cover rounded"
-            />
+        <div className="relative h-64 bg-gray-100 rounded flex items-center justify-center">
+          {images.length > 0 ? (
+            <>
+              <img
+                src={images[imgIndex]}
+                alt={product.title}
+                className="w-full h-full object-cover rounded"
+              />
+              {images.length > 1 && (
+                <>
+                  <button
+                    onClick={prevImage}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full shadow flex items-center justify-center text-gray-700 hover:bg-white"
+                  >
+                    &lt;
+                  </button>
+                  <button
+                    onClick={nextImage}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/80 rounded-full shadow flex items-center justify-center text-gray-700 hover:bg-white"
+                  >
+                    &gt;
+                  </button>
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+                    {images.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setImgIndex(i)}
+                        className={`w-2 h-2 rounded-full ${i === imgIndex ? 'bg-white' : 'bg-white/50'}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
           ) : (
             <span className="text-gray-400">暂无图片</span>
           )}

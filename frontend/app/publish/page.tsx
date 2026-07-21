@@ -1,9 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/api';
 import ErrorMessage from '@/components/ui/ErrorMessage';
+
+const MAX_IMAGES = 5;
 
 export default function PublishPage() {
   const { user } = useAuth();
@@ -12,14 +14,35 @@ export default function PublishPage() {
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [category, setCategory] = useState('');
-  const [files, setFiles] = useState<FileList | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) {
     router.push('/login');
     return null;
   }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    const fileArray = Array.from(files).slice(0, MAX_IMAGES);
+    setSelectedFiles(fileArray);
+
+    const urls = fileArray.map((f) => URL.createObjectURL(f));
+    setPreviews((prev) => {
+      prev.forEach((u) => URL.revokeObjectURL(u));
+      return urls;
+    });
+  };
+
+  const removeImage = (index: number) => {
+    URL.revokeObjectURL(previews[index]);
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
+    setPreviews((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,11 +56,9 @@ export default function PublishPage() {
         category: category || undefined,
       });
 
-      if (files && files.length > 0) {
+      if (selectedFiles.length > 0) {
         const formData = new FormData();
-        for (let i = 0; i < files.length; i++) {
-          formData.append('files', files[i]);
-        }
+        selectedFiles.forEach((f) => formData.append('files', f));
         await api.upload(`/products/${res.data.id}/images`, formData);
       }
 
@@ -100,16 +121,46 @@ export default function PublishPage() {
             <option value="其他">其他</option>
           </select>
         </div>
+
         <div>
           <label className="block text-sm font-medium mb-1">图片</label>
           <input
+            ref={fileInputRef}
             type="file"
             multiple
             accept="image/*"
-            onChange={(e) => setFiles(e.target.files)}
-            className="w-full"
+            onChange={handleFileChange}
+            className="hidden"
           />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={selectedFiles.length >= MAX_IMAGES}
+            className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {selectedFiles.length >= MAX_IMAGES
+              ? '已达上限'
+              : `选择图片（最多 ${MAX_IMAGES} 张）`}
+          </button>
+
+          {previews.length > 0 && (
+            <div className="flex gap-2 mt-3 overflow-x-auto">
+              {previews.map((url, i) => (
+                <div key={url} className="relative shrink-0">
+                  <img src={url} alt={`预览 ${i + 1}`} className="w-20 h-20 object-cover rounded" />
+                  <button
+                    type="button"
+                    onClick={() => removeImage(i)}
+                    className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center"
+                  >
+                    x
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+
         <button
           type="submit"
           disabled={loading}
