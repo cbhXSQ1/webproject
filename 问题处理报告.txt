@@ -1,51 +1,53 @@
 问题处理报告
-============
 
+1. 图片上传内容错误
 
-一、性能问题
-------------
+发布商品时上传的图片文件在磁盘上只有几十字节，浏览器请求这些图片时返回的不是图片数据而是临时文件路径。排查发现 Midway.js 的 upload 组件在 file 模式下，file.data 字段是临时文件路径字符串而非 Buffer，而我们用 writeFileSync 直接把这个路径字符串当文件内容写入了目标目录。修复方式是把 writeFileSync 改为 copyFileSync，从临时目录拷贝到 uploads 目录。修复后需删除已损坏的旧文件，同时之前发布过的商品因为数据库中存的仍是旧路径，页面刷新时会产生大量 404 日志。
 
-发现
-  SSR 页面在商品列表为空或后端不可用时，页面直接抛出 500 错误，
-  而非显示友好的错误提示。
+2. 暗色模式下文字不可见
 
-定位
-  Next.js 服务端组件的 fetch 调用未做异常处理。当后端返回非 JSON
-  响应或网络不通时，res.json() 抛出异常，Next.js 渲染默认错误页。
+用户在 Windows 系统暗色模式下打开页面，输入框文字和部分标题文字显示为白色，与白色背景融为一体。原因是 Next.js 脚手架默认的 globals.css 包含媒体查询 prefers-color-scheme: dark，在暗色模式下将 HTML 前景色设为浅灰。页面中部分元素未显式设置 text-gray-900 等颜色类，继承了 body 的浅色文字。修复方式是删除 globals.css 中的暗色模式媒体查询代码，将所有 input、textarea、select 以及 h1 标题统一加上显式的文字颜色类。
 
-解决
-  将 fetch 改为 .catch(() => null) 模式，返回 null 后由组件渲染
-  ErrorMessage。同时区分 API 错误（success===false）和空结果
-  （items.length===0），各自渲染对应 UI 状态。
+3. 商品图片在页面中无法显示
 
-验证
-  关闭后端服务，访问首页，确认显示"获取商品列表失败"而非 500。
-  重启后端，恢复后首页正常显示商品列表。
+即使上传接口修复后，前端详情页和列表页中的图片仍然显示为浏览器默认的裂图占位符。原因是使用了 next/image 组件来加载通过 Next.js rewrites 代理的本地图片路径 /uploads/*，next/image 内部的图片优化机制无法正确处理这种代理路径。修复方式是将 ProductCard 和 ProductDetailClient 中的 next/image 换为原生 img 标签。ESLint 会报告 no-img-element 警告，属于预期行为。
 
+4. 并发购买竞态条件
 
-二、竞态资源
-------------
+核心需求要求单件商品只能被一人购买。初始方案是在下单时先查询商品状态，判断为 active 再更新为 sold 并创建订单。这个读-判断-写模式存在 TOCTOU 窗口，两个请求可能同时读到 active 状态。修复方式是使用数据库事务包裹条件更新语句：UPDATE product SET status='sold' WHERE id=? AND status='active'，通过检查 affected rows 判断是否抢到商品。同时 productId 字段加 UNIQUE 约束作为第二道防线。但 UNIQUE 约束引入新问题：取消订单后取消行仍占用 productId，导致商品无法重新被购买。最终方案是取消订单时删除订单行而非标记 cancelled，释放 UNIQUE 约束同时恢复商品状态。
 
-场景
-  商品只有一件库存，A 和 B 同时点击购买，必须保证只有一人成交。
+并发测试模拟 10 个用户同时请求购买同一商品，10 次中仅首发出请求的 1 次成功返回 200，其余 9 次均返回 409 PRODUCT_SOLD。
 
-风险
-  如果先查询库存再更新，存在 TOCTOU（Time-of-check to time-of-use）
-  窗口。A 和 B 同时读到 status=active，都认为可以购买，导致超卖。
+5. SSR 页面异常处理缺失
 
-机制
-  使用数据库事务内条件更新作为第一道防线：
-    UPDATE product SET status='sold' WHERE id=? AND status='active'
-  在事务中检查 affected rows，为 0 则直接返回"已售出"。
-  同时 productId 上设置 UNIQUE 约束作为第二道防线。
+Next.js 服务端组件在 fetch 后端接口时未做异常处理。当后端不可用或返回异常响应时，res.json() 抛出未捕获异常，Next.js 渲染默认 500 错误页而非友好提示。修复方式是将 fetch 改为 .catch(() => null) 模式，并通过判断返回值区分三种情况：网络异常（result 为 null）、API 返回错误（success 为 false）、正常空结果（items 为空数组），分别渲染 ErrorMessage 或 EmptyState 组件。
 
-并发测试
-  模拟 10 个用户同时购买同一商品：
-    Promise.all(10 个并发请求)
-  结果：1 个返回 200，9 个返回 409 PRODUCT_SOLD。
-  商品状态最终为 sold，仅存在一条订单记录。
+ESLint 规则 react-hooks/error-boundaries 会标记 try/catch 中返回 JSX 的代码，因此改用 .catch() 链式调用避免 JSX 出现在 catch 块中。
 
-取消后重新购买
-  取消订单时删除订单行（而非标记 cancelled），释放 UNIQUE 约束，
-  同时恢复商品状态为 active，允许他人重新购买。删除和恢复在同一
-  事务中完成，保证原子性。
+6. 测试与开发服务端口冲突
+
+后端测试使用 Midway.js 的 createApp 启动真实服务并绑定 7001 端口。当 npm run dev 已启动开发服务器时，测试进程无法绑定同一端口，所有 5 个测试套件全部报 EADDRINUSE 失败。解决方式是在运行 npm run check 前先停止开发服务器，或单独运行 npm run test -w backend。测试配置文件 config.unittest.ts 中使用了独立的数据库文件 data-test.db 避免污染开发数据，但端口问题未能通过配置独立端口解决，因为 Midway.js 测试框架的 createApp 直接读取 config.default.ts 中的端口配置。
+
+7. 测试日志噪音
+
+后端测试运行时输出大量 ERROR 级别的日志，包括用户名已存在、密码错误、商品已售出等字样。这些其实是测试用例预期触发的错误响应，Midway.js 的日志组件将所有 4xx HTTP 响应当作 ERROR 记录。修复方式是在 config.unittest.ts 中配置 midwayLogger.default.disableConsole 为 true。
+
+8. 登录状态持久化导致串号
+
+JWT token 默认存储在 localStorage 中，关闭浏览器后仍然保留。如果在公共电脑上管理员登录后未退出，下一个使用者打开浏览器即可直接操作管理员功能。修复方式是将 localStorage 改为 sessionStorage，关闭浏览器窗口后 token 自动清除。
+
+9. 管理员权限边界不清
+
+管理员登录后导航栏仍然显示发布、收藏、订单等普通用户功能入口，商品详情页也有购买和收藏按钮。虽然管理员实际不应该执行这些操作，但 UI 层面未做区分。修复方式是在导航栏组件中根据 role 判断，管理员仅显示管理入口；商品详情页隐藏购买和收藏按钮；发布页面增加管理员重定向逻辑。此外管理员也不应该能看到审核中和已售出的商品被 Agent 技能搜索到，通过在商品列表 API 中过滤 status 为 active 实现。
+
+10. 用户交互流程缺失
+
+初始版本中收藏页面只有商品列表没有取消收藏功能，订单页面只显示状态文字无法取消或确认收货。后续增加了取消收藏按钮、取消订单按钮以及确认到货按钮。确认到货由买家操作，将订单状态从 pending 更新为 completed，买卖双方均可看到状态变更。
+
+11. Next.js 构建时 Turbopack 警告
+
+每次执行 next build 时控制台输出 ReferenceError: location is not defined，但不影响构建结果。排查发现 SearchBar 组件中使用的 useSearchParams hook 在静态生成阶段访问浏览器全局对象 location，Turbopack 将其记录为参考信息而非错误。用 Suspense 包裹 SearchBar 组件后警告仍然存在，属于 Next.js 16 Turbopack 的已知行为。
+
+12. Git 仓库文件管理
+
+首次推送后仓库中包含了不应提交的文件，包括教师下发的课件图片和文档、Next.js 脚手架自带的示例文件如 AGENTS.md 和默认 SVG 图标、Midway.js 的示例控制器和中间件、npm run check 的运行日志。通过 .gitignore 统一忽略后，对已追踪文件执行 git rm --cached 从索引移除但保留本地文件，确保后续推送不再包含这些内容。
