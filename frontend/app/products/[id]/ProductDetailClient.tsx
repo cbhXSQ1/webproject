@@ -68,6 +68,7 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
   };
 
   const isSold = product.status === 'sold' || product.status === 'removed';
+  const isAdmin = user?.role === 'admin';
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
@@ -119,24 +120,26 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
           </p>
           <p className="text-gray-700 mt-4">{product.description || '暂无描述'}</p>
           {error && <ErrorMessage message={error} onRetry={() => setError('')} />}
-          <div className="flex gap-3 mt-6">
-            <button
-              onClick={handleBuy}
-              disabled={buying || isSold}
-              className={`px-6 py-2 rounded-lg text-white font-medium ${
-                isSold ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
-              }`}
-            >
-              {isSold ? '已售出' : buying ? '购买中...' : '立即购买'}
-            </button>
-            <button
-              onClick={handleFavorite}
-              disabled={isSold}
-              className="px-6 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50"
-            >
-              收藏
-            </button>
-          </div>
+          {!isAdmin && (
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={handleBuy}
+                disabled={buying || isSold}
+                className={`px-6 py-2 rounded-lg text-white font-medium ${
+                  isSold ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
+                }`}
+              >
+                {isSold ? '已售出' : buying ? '购买中...' : '立即购买'}
+              </button>
+              <button
+                onClick={handleFavorite}
+                disabled={isSold}
+                className="px-6 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50"
+              >
+                收藏
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
