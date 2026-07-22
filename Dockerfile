@@ -11,6 +11,7 @@ FROM node:20-alpine AS backend
 WORKDIR /app
 COPY --from=backend-builder /app/backend/package*.json ./
 COPY --from=backend-builder /app/backend/bootstrap.js ./
+COPY --from=backend-builder /app/backend/seed.js ./
 COPY --from=backend-builder /app/backend/dist ./dist
 RUN npm ci --omit=dev
 RUN mkdir -p uploads/tmp

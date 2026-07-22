@@ -1,0 +1,64 @@
+node_modules/
+dist/
+logs/
+*.log
+.env
+.env.local
+*.db
+*.db-journal
+.next/
+.turbo/
+frontend/test-results/
+
+# git
+.git/
+
+# 文档和草案（构建不需要）
+docs/
+*.md
+*.txt
+*.mp4
+*.png
+
+# 课件资料
+大作业选题.txt
+需求汇总.md
+npmcheck.txt
+
+# 脚手架多余文件
+frontend/AGENTS.md
+frontend/CLAUDE.md
+frontend/README.md
+frontend/public/file.svg
+frontend/public/globe.svg
+frontend/public/next.svg
+frontend/public/vercel.svg
+frontend/public/window.svg
+backend/src/controller/home.controller.ts
+backend/src/filter/default.filter.ts
+backend/src/filter/notfound.filter.ts
+backend/src/middleware/report.middleware.ts
+backend/test/controller/home.test.ts
+
+# 后端不需要拷进镜像的
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/tmp/.gitkeep
+backend/test/
+backend/eslint.config.mjs
+backend/.prettierrc
+backend/jest.config.js
+
+# 前端不需要拷进镜像的
+frontend/__tests__/
+frontend/e2e/
+frontend/vitest.config.ts
+frontend/playwright.config.ts
+frontend/eslint.config.mjs
+frontend/.prettierrc
+frontend/postcss.config.mjs
+frontend/public/file.svg
+frontend/public/globe.svg
+frontend/public/next.svg
+frontend/public/vercel.svg
+frontend/public/window.svg
