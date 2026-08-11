@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const backendUrl = process.env.BACKEND_URL || 'http://localhost:7001';
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   async rewrites() {
     return [
       {

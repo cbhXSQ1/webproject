@@ -1,12 +1,10 @@
-问题处理报告
-
 一、性能问题
 
 第一个问题是 SSR 页面的错误边界。首页商品列表和商品详情页都是 Next.js 服务端组件，通过 fetch 直接请求后端接口。最初这些 fetch 调用没有任何异常处理。当后端服务未启动或网络不通时，res.json() 抛出未捕获的异常，Next.js 渲染的是框架默认的 500 错误页面，而不是组件内定义的友好提示。用户看到的是一整页技术错误信息，无法判断是自己网络问题还是服务挂了。
 
 定位这个问题的过程比较直接，在浏览器 DevTools 的 Network 面板可以看到 fetch 请求状态为 failed，但前端页面并没有展示对应的错误状态组件，说明异常没有被组件层捕获。查看 ProductList 和 ProductDetail 组件的代码，发现 async 函数中直接 await 了 fetch 的结果，没有 try/catch 或其他错误处理。
 
-修复分两步。第一步是对 fetch 调用增加错误捕获，最初用了 try/catch 但 ESLint 的 react-hooks/error-boundaries 规则不允许在 catch 块中返回 JSX，于是改为 .catch(() => null) 模式。第二步是区分三种状态：网络异常时 result 为 null，渲染 ErrorMessage 提示用户检查网络；API 返回 success 为 false 时同样渲染错误信息；success 为 true 但 items 为空数组时渲染 EmptyState。三个状态各自对应不同的 UI 反馈。
+修复分两步。第一步是对 fetch 调用增加错误捕获，最初用了 try/catch 但 Next.js 服务端组件不允许在 try/catch 块中返回 JSX，于是改为 .catch(() => null) 模式。第二步是区分三种状态：网络异常时 result 为 null，渲染 ErrorMessage 提示用户检查网络；API 返回 success 为 false 时同样渲染错误信息；success 为 true 但 items 为空数组时渲染 EmptyState。三个状态各自对应不同的 UI 反馈。
 
 验证方式是先启动项目确保正常加载，然后关闭后端服务刷新页面，确认首页显示"获取商品列表失败"而非 500 错误页。重新启动后端，页面恢复正常。
 
@@ -24,6 +22,6 @@
 
 但 UNIQUE 约束带来了一个连锁问题。取消订单的原始设计是将订单状态从 pending 更新为 cancelled，同时将商品状态恢复为 active。问题在于取消后的订单行仍然占用 productId，UNIQUE 约束阻止任何人再次购买该商品。修复方式是取消订单时直接删除订单行而非修改状态，释放 UNIQUE 约束的同时恢复商品状态。删除和恢复放在同一事务中保证原子性。
 
-并发测试使用了 Midway.js 提供的测试框架。在 beforeAll 中创建测试商品和 10 个买家账号，然后使用 Promise.all 同时发起 10 个购买请求。断言仅 1 个请求返回 success 为 true，其余 9 个返回 error.code 为 PRODUCT_SOLD。额外断言商品状态最终为 sold，数据库中仅存在 1 条订单记录。测试通过 --runInBand 串行执行，因为 Midway.js 测试框架需要在固定端口启动应用实例，并行会导致端口冲突。
+并发测试使用了 Midway.js 提供的测试框架。在 beforeAll 中创建测试商品和 10 个买家账号，然后使用 Promise.all 同时发起 10 个购买请求。断言仅 1 个请求返回 success 为 true，其余 9 个返回 error.code 为 PRODUCT_SOLD。额外断言商品状态最终为 sold，成功订单数为 1。测试通过 --runInBand 串行执行，因为 Midway.js 测试框架需要在固定端口启动应用实例，并行会导致端口冲突。
 
 验证过程中还发现了一个细节：并发测试在每次运行后需要重置商品状态，因为前一次测试已经把商品变成了 sold。解决方法是在测试的 beforeAll 中通过原始 SQL UPDATE 将商品状态重置为 active，绕过 Service 层的业务校验。

@@ -47,7 +47,11 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) { router.push('/login'); return; }
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchOrders();
   }, [user, authLoading]);
 
@@ -100,7 +104,11 @@ export default function OrdersPage() {
                   </p>
                   <p className="text-sm text-red-500 font-bold">¥{order.product?.price}</p>
                   {order.product?.images?.[0] && (
-                    <img src={order.product.images[0]} alt="" className="w-12 h-12 object-cover rounded mt-2" />
+                    <img
+                      src={order.product.images[0]}
+                      alt=""
+                      className="w-12 h-12 object-cover rounded mt-2"
+                    />
                   )}
                 </div>
                 <div className="flex items-center gap-3">
@@ -134,7 +142,10 @@ export default function OrdersPage() {
         <section>
           <h2 className="text-lg font-semibold mb-3">卖出的</h2>
           {data.asSeller.map((order) => (
-            <div key={order.id} className="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center">
+            <div
+              key={order.id}
+              className="bg-white rounded-lg shadow p-4 mb-3 flex justify-between items-center"
+            >
               <div>
                 <p
                   className="font-medium text-gray-900 cursor-pointer hover:text-blue-600"

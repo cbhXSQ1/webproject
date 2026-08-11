@@ -163,13 +163,19 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
           {images.length > 1 && (
             <>
               <button
-                onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  prevImage();
+                }}
                 className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 rounded-full text-white text-xl hover:bg-white/40"
               >
                 &lt;
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  nextImage();
+                }}
                 className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 rounded-full text-white text-xl hover:bg-white/40"
               >
                 &gt;
@@ -178,7 +184,10 @@ export default function ProductDetailClient({ product }: ProductDetailProps) {
                 {images.map((_, i) => (
                   <button
                     key={i}
-                    onClick={(e) => { e.stopPropagation(); setImgIndex(i); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setImgIndex(i);
+                    }}
                     className={`w-2.5 h-2.5 rounded-full ${i === imgIndex ? 'bg-white' : 'bg-white/40'}`}
                   />
                 ))}

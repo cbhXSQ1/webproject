@@ -142,9 +142,7 @@ export default function PublishPage() {
             disabled={selectedFiles.length >= MAX_IMAGES}
             className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {selectedFiles.length >= MAX_IMAGES
-              ? '已达上限'
-              : `选择图片（最多 ${MAX_IMAGES} 张）`}
+            {selectedFiles.length >= MAX_IMAGES ? '已达上限' : `选择图片（最多 ${MAX_IMAGES} 张）`}
           </button>
 
           {previews.length > 0 && (

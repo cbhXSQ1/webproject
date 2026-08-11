@@ -40,8 +40,15 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) { router.push('/login'); return; }
-    if (user.role !== 'admin') { router.push('/'); return; }
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (user.role !== 'admin') {
+      router.push('/');
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProducts();
   }, [user, authLoading, tab]);
 
@@ -83,7 +90,9 @@ export default function AdminPage() {
         <button
           onClick={() => setTab('pending')}
           className={`px-4 py-2 rounded-lg font-medium ${
-            tab === 'pending' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            tab === 'pending'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
           待审核
@@ -91,7 +100,9 @@ export default function AdminPage() {
         <button
           onClick={() => setTab('active')}
           className={`px-4 py-2 rounded-lg font-medium ${
-            tab === 'active' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            tab === 'active'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
           已上架管理
@@ -119,9 +130,7 @@ export default function AdminPage() {
                   {' | 卖家：'}
                   {product.seller?.username}
                 </p>
-                <p className="text-sm text-gray-400">
-                  {product.description?.slice(0, 100)}
-                </p>
+                <p className="text-sm text-gray-400">{product.description?.slice(0, 100)}</p>
               </div>
               <div className="flex gap-2">
                 {tab === 'pending' ? (

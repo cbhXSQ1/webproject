@@ -27,7 +27,9 @@ export default function SearchBar() {
       >
         <option value="">全部分类</option>
         {CATEGORIES.map((cat) => (
-          <option key={cat} value={cat}>{cat}</option>
+          <option key={cat} value={cat}>
+            {cat}
+          </option>
         ))}
       </select>
       <input

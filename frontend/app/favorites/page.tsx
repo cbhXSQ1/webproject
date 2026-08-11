@@ -37,7 +37,11 @@ export default function FavoritesPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) { router.push('/login'); return; }
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchFavorites();
   }, [user, authLoading]);
 
@@ -62,7 +66,11 @@ export default function FavoritesPage() {
           <div key={fav.id} className="bg-white rounded-lg shadow p-4 flex items-center gap-4">
             <div className="w-16 h-16 bg-gray-100 rounded shrink-0 flex items-center justify-center overflow-hidden">
               {fav.product.images?.[0] ? (
-                <img src={fav.product.images[0]} alt={fav.product.title} className="w-full h-full object-cover" />
+                <img
+                  src={fav.product.images[0]}
+                  alt={fav.product.title}
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <span className="text-xs text-gray-400">无图</span>
               )}

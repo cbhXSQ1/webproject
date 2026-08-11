@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@midwayjs/bootstrap": "^3.19.0",
     "@midwayjs/core": "^3.19.0",
     "@midwayjs/koa": "^3.19.0",
     "@midwayjs/logger": "^4.0.1",

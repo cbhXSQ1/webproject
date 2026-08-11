@@ -17,23 +17,37 @@ export default function NavBar() {
             <>
               <span className="text-2xl text-gray-600">{user.username}</span>
               {!isAdmin && (
-                <Link href="/publish" className="text-2xl text-blue-600 hover:underline">发布</Link>
+                <Link href="/publish" className="text-2xl text-blue-600 hover:underline">
+                  发布
+                </Link>
               )}
               {!isAdmin && (
                 <>
-                  <Link href="/favorites" className="text-2xl text-blue-600 hover:underline">收藏</Link>
-                  <Link href="/orders" className="text-2xl text-blue-600 hover:underline">订单</Link>
+                  <Link href="/favorites" className="text-2xl text-blue-600 hover:underline">
+                    收藏
+                  </Link>
+                  <Link href="/orders" className="text-2xl text-blue-600 hover:underline">
+                    订单
+                  </Link>
                 </>
               )}
               {isAdmin && (
-                <Link href="/admin" className="text-2xl text-red-600 hover:underline">管理</Link>
+                <Link href="/admin" className="text-2xl text-red-600 hover:underline">
+                  管理
+                </Link>
               )}
-              <button onClick={logout} className="text-2xl text-gray-500 hover:underline">退出</button>
+              <button onClick={logout} className="text-2xl text-gray-500 hover:underline">
+                退出
+              </button>
             </>
           ) : (
             <>
-              <Link href="/login" className="text-2xl text-blue-600 hover:underline">登录</Link>
-              <Link href="/register" className="text-2xl text-blue-600 hover:underline">注册</Link>
+              <Link href="/login" className="text-2xl text-blue-600 hover:underline">
+                登录
+              </Link>
+              <Link href="/register" className="text-2xl text-blue-600 hover:underline">
+                注册
+              </Link>
             </>
           )}
         </div>

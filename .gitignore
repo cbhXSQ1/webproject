@@ -21,6 +21,9 @@ opencode调用.png
 npmcheck.txt
 需求汇总.md
 
+# Docker 镜像产物
+*.tar
+
 # 课件资料（本地保留，不提交）
 大作业选题.txt
 后端技术概要.png
